@@ -395,7 +395,11 @@ async function enviar(){
   agregarLog({id, status: 'enviando', mensaje: `Publicando pedido de ${paths.length} canciones (${gbTxt(bytesSel())} GB)…`, t: Date.now() / 1000, local: true});
   actualizarBarra();
   try {
-    const r = await fetch('https://ntfy.sh/' + TOPIC, {method: 'POST', body: cuerpo});
+    // La lista puede superar el límite de 4 KB de ntfy: se sube como ADJUNTO.
+    const fd = new FormData();
+    fd.append('message', JSON.stringify({tipo: 'pedido', id}));
+    fd.append('file', new Blob([cuerpo], {type: 'application/json'}), 'sel-' + id + '.json');
+    const r = await fetch('https://ntfy.sh/' + TOPIC, {method: 'POST', body: fd});
     if (!r.ok) throw new Error('HTTP ' + r.status);
     agregarLog({id, status: 'enviando', mensaje: 'Publicado en ntfy. Esperando respuesta del relay…', t: Date.now() / 1000, local: true});
   } catch (err) {
