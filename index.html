@@ -1,7 +1,495 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Música FiiO</title><style>body{background:#0d0d0d;color:#eee;font-family:system-ui;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}
-.card{text-align:center;padding:2rem}.sp{display:inline-block;width:18px;height:18px;border:3px solid #333;border-top-color:#f5a623;border-radius:50%;animation:s 1s linear infinite;margin-bottom:1rem}
-@keyframes s{to{transform:rotate(360deg)}}</style></head>
-<body><div class="card"><div class="sp"></div><h2>Dashboard FiiO — en construcción 🎧</h2>
-<p>El catálogo ya está publicado (<a href="catalog.json" style="color:#f5a623">catalog.json</a>).<br>El selector está llegando en unos minutos.</p></div></body></html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biblioteca → FiiO</title>
+<style>
+:root{--bg:#0e0f13;--pan:#16181f;--pan2:#1d2029;--lin:#2a2e3a;--txt:#e7e9ef;--mut:#8a91a4;--acc:#d4a72c;--acc2:#f0c75e;--ok:#3fb27f;--err:#e0605c;--warn:#e3a33b;--info:#5b9be0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button{font:inherit;color:var(--txt);background:var(--pan2);border:1px solid var(--lin);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primario{background:var(--acc);color:#171000;border-color:var(--acc);font-weight:600}
+button.primario:hover:not(:disabled){background:var(--acc2)}
+header{position:sticky;top:0;z-index:20;background:rgba(14,15,19,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--lin);padding:14px 18px 12px}
+h1{margin:0;font-size:19px;letter-spacing:.3px}
+h1 span{color:var(--acc)}
+.meta{color:var(--mut);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:6px;vertical-align:middle}
+.dot.on{background:var(--ok)}
+.dot.off{background:var(--err)}
+.fila{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+#buscar{flex:1;min-width:220px;background:var(--pan);border:1px solid var(--lin);color:var(--txt);border-radius:8px;padding:9px 12px;font-size:14px}
+#buscar:focus{outline:none;border-color:var(--acc)}
+main{max-width:1000px;margin:0 auto;padding:14px 18px 180px}
+#panel{background:var(--pan);border:1px solid var(--lin);border-radius:10px;margin-bottom:14px}
+#panel summary{padding:9px 12px;cursor:pointer;color:var(--mut)}
+#log{list-style:none;margin:0;padding:0 12px 10px;max-height:220px;overflow:auto;font-size:13px}
+#log li{padding:5px 0;border-top:1px solid var(--lin);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.badge{font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:2px 7px;border-radius:999px;border:1px solid;white-space:nowrap}
+.b-recibido{color:var(--info);border-color:var(--info)}
+.b-enviando{color:var(--warn);border-color:var(--warn)}
+.b-ok{color:var(--ok);border-color:var(--ok)}
+.b-error{color:var(--err);border-color:var(--err)}
+.hora{color:var(--mut);font-size:12px;white-space:nowrap}
+.mut{color:var(--mut)}
+.artista{background:var(--pan);border:1px solid var(--lin);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.nodo{display:flex;align-items:center;gap:9px;padding:9px 12px;cursor:pointer;user-select:none}
+.nodo:hover{background:var(--pan2)}
+.flecha{width:12px;color:var(--mut);display:inline-block;transition:transform .15s}
+.abierto>.nodo>.flecha{transform:rotate(90deg)}
+.nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.artista>.nodo .nom{font-weight:600;font-size:15px}
+.tam{color:var(--mut);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hijos{padding:0 0 8px 26px}
+.album{border-left:2px solid var(--lin);margin:2px 0 4px 6px}
+.album>.nodo{padding:7px 10px}
+.album>.hijos{padding:0 0 4px 22px}
+.cancion{display:flex;align-items:center;gap:9px;padding:4px 8px;border-radius:6px;cursor:pointer}
+.cancion:hover{background:var(--pan2)}
+.cancion .nom{font-size:13.5px}
+.marcado .nom{color:var(--acc2)}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;flex:none;cursor:pointer}
+#barra{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(22,24,31,.97);backdrop-filter:blur(8px);border-top:1px solid var(--lin);padding:12px 18px 14px;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+.b-top{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.b-sum{flex:1;min-width:200px;font-size:15px}
+.b-sum strong{font-size:18px;color:var(--acc2);font-variant-numeric:tabular-nums}
+.b-acc{display:flex;gap:8px}
+.prog{max-width:1000px;margin:9px auto 0;height:9px;background:var(--pan2);border-radius:999px;overflow:hidden;border:1px solid var(--lin)}
+.prog>div{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
+.prog.lleno>div{background:var(--err)}
+.b-aviso{max-width:1000px;margin:6px auto 0;font-size:13px}
+.aviso-rojo{color:var(--err);font-weight:600}
+.aviso-ambar{color:var(--warn)}
+.b-est{max-width:1000px;margin:6px auto 0;font-size:12.5px;color:var(--mut)}
+#cargar{max-width:560px;margin:40px auto;background:var(--pan);border:1px solid var(--lin);border-radius:12px;padding:22px}
+#cargar h2{margin:0 0 8px;font-size:17px}
+.vacio{color:var(--mut);text-align:center;padding:40px 0}
+@media (max-width:600px){.hijos{padding-left:14px}.tam{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Biblioteca <span>→</span> FiiO</h1>
+  <div class="meta" id="meta"></div>
+  <div class="fila">
+    <input id="buscar" type="search" placeholder="Buscar artista, álbum o canción…" autocomplete="off">
+  </div>
+</header>
+
+<main>
+  <details id="panel">
+    <summary>Registro de estados del relay</summary>
+    <ul id="log"></ul>
+  </details>
+
+  <div id="cargar" hidden>
+    <h2>No pude leer catalog.json</h2>
+    <p class="mut">Si abriste este archivo con <code>file://</code>, el navegador bloquea <code>fetch</code>. Elegí manualmente el <code>catalog.json</code> de la misma carpeta:</p>
+    <input type="file" id="archivo" accept=".json,application/json">
+    <p id="errCarga" class="aviso-rojo"></p>
+  </div>
+
+  <div id="lista"></div>
+</main>
+
+<div id="barra">
+  <div class="b-top">
+    <div class="b-sum"><strong id="b-gb">0.0</strong> GB de <span id="b-cap">14.4</span> GB · <span id="b-n">0</span> canciones</div>
+    <div class="b-acc">
+      <button id="btn-limpiar">Vaciar</button>
+      <button id="btn-enviar" class="primario" disabled>Enviar al FiiO</button>
+    </div>
+  </div>
+  <div class="prog" id="prog"><div id="b-fill"></div></div>
+  <div class="b-aviso" id="b-aviso"></div>
+  <div class="b-est" id="b-est"></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== Configuración ===== */
+// El padre reemplaza este literal por el topic real de ntfy.
+const TOPIC = 'safari-fiio-c7ccf7e037559539a80befa1e9266db1e890e539010282c9';
+const MARCA_PH = 'TOPIC_' + 'PLACEHOLDER'; // no se reemplaza por accidente
+const SIN_TOPIC = !TOPIC || TOPIC === MARCA_PH;
+const CAP_GB_DEF = 14.4;
+const GB = 1e9;                 // GB decimales (1 GB = 1.000.000.000 bytes)
+const K_SEL = 'fiio_dash_sel_v1';
+const K_PEND = 'fiio_dash_pend_v1';
+const VENTANA_MS = 5 * 60 * 1000; // sin respuesta del relay tras 5 min => se libera el botón
+
+/* ===== Estado ===== */
+let cat = null;
+let cap = CAP_GB_DEF;
+let IDX = [];                   // IDX[ai] = {A, albums:[{B, tr:[{p,s,t}], paths:[]}], paths:[]}
+let SIZE = new Map();           // path -> bytes
+let sel = new Set();            // rutas seleccionadas
+let abierto = new Set();        // claves de nodos expandidos ('a3', 'b3.1')
+let fiio = null;                // {free, total, connected, ts}
+let pend = null;                // id del pedido pendiente
+let finales = new Set();        // ids con estado final (ok|error)
+let ultEstado = new Map();      // id -> {status, mensaje}
+let log = [];
+let vistos = new Set();         // ids de mensajes ntfy ya procesados
+let conn = false;
+let es = null;
+
+/* ===== Utilidades ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const gbTxt = b => (Number(b) / GB).toFixed(1);
+const tamTxt = b => { b = Number(b) || 0; return b >= GB ? gbTxt(b) + ' GB' : Math.round(b / 1e6) + ' MB'; };
+const fecha = g => { if (!g) return '—'; const d = new Date(g); return isNaN(d) ? String(g) : d.toLocaleString('es-CL', {dateStyle:'medium', timeStyle:'short'}); };
+const hora = t => new Date(t * 1000).toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+
+/* ===== Catálogo ===== */
+function validar(c){
+  if (!c || !Array.isArray(c.artists)) throw new Error('falta "artists" en catalog.json');
+  c.artists.forEach(A => {
+    if (!Array.isArray(A.albums)) A.albums = [];
+    A.albums.forEach(B => { if (!Array.isArray(B.tracks)) B.tracks = []; });
+  });
+}
+
+function indexar(c){
+  IDX = []; SIZE = new Map();
+  c.artists.forEach(A => {
+    const albums = [], flat = [];
+    A.albums.forEach(B => {
+      const tr = B.tracks.map(T => {
+        const p = T.path || (A.name + '/' + B.title + '/' + T.title);
+        const s = Number(T.size) || 0;
+        SIZE.set(p, s);
+        flat.push(p);
+        return {p, s, t: T.title || p.split('/').pop()};
+      });
+      albums.push({B, tr, paths: tr.map(x => x.p)});
+    });
+    IDX.push({A, albums, paths: flat});
+  });
+}
+
+function cargarSel(){
+  try {
+    const a = JSON.parse(localStorage.getItem(K_SEL) || '[]');
+    sel = new Set(Array.isArray(a) ? a : []);
+  } catch (_) { sel = new Set(); }
+  // descarta rutas que ya no están en el catálogo
+  sel = new Set([...sel].filter(p => SIZE.has(p)));
+}
+function guardarSel(){ try { localStorage.setItem(K_SEL, JSON.stringify([...sel])); } catch (_) {} }
+
+function bytesSel(){ let t = 0; for (const p of sel) t += SIZE.get(p) || 0; return t; }
+
+// 0 = ninguno, 1 = parcial, 2 = todos
+function marca(paths){
+  let n = 0;
+  for (const p of paths) if (sel.has(p)) n++;
+  return n === 0 ? 0 : (n === paths.length ? 2 : 1);
+}
+
+/* ===== Render lista ===== */
+function render(){
+  if (!cat) return;
+  const q = norm($('#buscar').value.trim());
+  const partes = [];
+
+  IDX.forEach((I, ai) => {
+    const aM = norm(I.A.name).includes(q);
+    const kA = 'a' + ai;
+    const openA = !!q || abierto.has(kA);
+    let albs = '', nAlb = 0;
+
+    if (openA) {
+      I.albums.forEach((Bx, bi) => {
+        const bM = aM || norm(Bx.B.title).includes(q);
+        const kB = 'b' + ai + '.' + bi;
+        const openB = !!q || abierto.has(kB);
+        let cancs = '', nC = 0;
+
+        if (openB) {
+          Bx.tr.forEach((x, ti) => {
+            if (!bM && !norm(x.t).includes(q)) return;
+            nC++;
+            const on = sel.has(x.p);
+            cancs += `<label class="cancion${on ? ' marcado' : ''}">` +
+              `<input type="checkbox" data-k="t" data-ai="${ai}" data-bi="${bi}" data-ti="${ti}"${on ? ' checked' : ''}>` +
+              `<span class="nom">${esc(x.t)}</span><span class="tam">${tamTxt(x.s)}</span></label>`;
+          });
+        }
+        if (!bM && nC === 0) return;
+
+        nAlb++;
+        const stB = marca(Bx.paths);
+        albs += `<div class="album${openB ? ' abierto' : ''}">` +
+          `<div class="nodo" data-tog="${kB}"><span class="flecha">▸</span>` +
+          `<input type="checkbox" data-k="b" data-ai="${ai}" data-bi="${bi}" aria-label="Álbum ${esc(Bx.B.title)}"${stB === 2 ? ' checked' : ''}${stB === 1 ? ' data-ind="1"' : ''}>` +
+          `<span class="nom">${esc(Bx.B.title)}</span><span class="tam">${tamTxt(Bx.B.size)}</span></div>` +
+          (openB ? `<div class="hijos">${cancs}</div>` : '') +
+          `</div>`;
+      });
+    }
+
+    if (!aM && nAlb === 0) return;
+
+    const stA = marca(I.paths);
+    partes.push(`<div class="artista${openA ? ' abierto' : ''}">` +
+      `<div class="nodo" data-tog="${kA}"><span class="flecha">▸</span>` +
+      `<input type="checkbox" data-k="a" data-ai="${ai}" aria-label="Artista ${esc(I.A.name)}"${stA === 2 ? ' checked' : ''}${stA === 1 ? ' data-ind="1"' : ''}>` +
+      `<span class="nom">${esc(I.A.name)}</span><span class="tam">${tamTxt(I.A.size)}</span></div>` +
+      (openA ? `<div class="hijos">${albs}</div>` : '') +
+      `</div>`);
+  });
+
+  const lista = $('#lista');
+  lista.innerHTML = partes.length ? partes.join('') : '<div class="vacio">Sin resultados.</div>';
+  lista.querySelectorAll('input[data-ind="1"]').forEach(i => { i.indeterminate = true; });
+  actualizarBarra();
+}
+
+/* ===== Barra inferior ===== */
+function enviandoActivo(){
+  if (!pend || finales.has(pend)) return false;
+  const ts = parseInt(pend, 36);
+  return isFinite(ts) && (Date.now() - ts) < VENTANA_MS;
+}
+
+function actualizarBarra(){
+  if (!cat) return;
+  const b = bytesSel();
+  const capB = cap * GB;
+  const over = b > capB;
+  const n = sel.size;
+  const enviando = enviandoActivo();
+
+  $('#b-gb').textContent = gbTxt(b);
+  $('#b-cap').textContent = cap.toFixed(1);
+  $('#b-n').textContent = n;
+  $('#b-fill').style.width = Math.min(100, capB ? (b / capB) * 100 : 0).toFixed(1) + '%';
+  $('#prog').classList.toggle('lleno', over);
+
+  const av = [];
+  if (over) av.push(`<span class="aviso-rojo">Se pasa del tope del FiiO (${cap.toFixed(1)} GB)</span>`);
+  if (!over && fiio && fiio.free != null && b > fiio.free)
+    av.push(`<span class="aviso-ambar">Ojo: supera el espacio libre actual del FiiO (${gbTxt(fiio.free)} GB libres)</span>`);
+  if (SIN_TOPIC) av.push('<span class="aviso-rojo">Topic de ntfy no configurado: no se puede enviar.</span>');
+  $('#b-aviso').innerHTML = av.join('<br>');
+
+  const btn = $('#btn-enviar');
+  btn.disabled = n === 0 || over || enviando || SIN_TOPIC;
+  btn.textContent = enviando ? 'Enviando…' : 'Enviar al FiiO';
+
+  let est = '';
+  if (pend) {
+    const u = ultEstado.get(pend);
+    if (finales.has(pend)) est = `Último pedido (${esc(pend)}): ${esc(u ? u.status : '')}${u && u.mensaje ? ' — ' + esc(u.mensaje) : ''}`;
+    else if (enviando) est = `Pedido ${esc(pend)}: ${esc(u ? u.status : 'publicado, esperando al relay')}…`;
+    else est = `Pedido ${esc(pend)} sin respuesta del relay tras 5 min.`;
+  }
+  $('#b-est').innerHTML = est;
+}
+
+/* ===== Meta / FiiO / relay ===== */
+function pintarMeta(){
+  if (!cat) return;
+  const nAlb = IDX.reduce((s, I) => s + I.albums.length, 0);
+  let f;
+  if (fiio) {
+    const min = Math.max(0, Math.round((Date.now() / 1000 - fiio.ts) / 60));
+    f = `<span><span class="dot ${fiio.connected ? 'on' : 'off'}"></span>FiiO ${fiio.connected ? 'conectado' : 'desconectado'}` +
+      (fiio.free != null ? ` · ${gbTxt(fiio.free)} GB libres` + (fiio.total != null ? ` de ${gbTxt(fiio.total)} GB` : '') : '') +
+      ` · hace ${min} min</span>`;
+  } else {
+    f = '<span><span class="dot"></span>FiiO: sin datos del relay</span>';
+  }
+  const relay = SIN_TOPIC
+    ? '<span><span class="dot off"></span>Relay: sin topic</span>'
+    : `<span><span class="dot ${conn ? 'on' : 'off'}"></span>Relay ntfy: ${conn ? 'conectado' : 'reconectando…'}</span>`;
+  const tot = Number(cat.total_gb);
+  $('#meta').innerHTML =
+    `<span>Catálogo generado: ${esc(fecha(cat.generated))}</span>` +
+    `<span>Total biblioteca: ${isFinite(tot) ? tot.toFixed(1) : gbTxt([...SIZE.values()].reduce((a, b) => a + b, 0))} GB</span>` +
+    `<span>${IDX.length} artistas · ${nAlb} álbumes · ${SIZE.size} canciones</span>` + f + relay;
+}
+
+/* ===== Registro de estados ===== */
+function agregarLog(e){
+  log.unshift(e);
+  if (log.length > 80) log.length = 80;
+  if (e.id) {
+    if (e.status === 'ok' || e.status === 'error') finales.add(e.id);
+    ultEstado.set(e.id, {status: e.status, mensaje: e.mensaje});
+  }
+  pintarLog();
+}
+function pintarLog(){
+  const ul = $('#log');
+  if (!log.length) { ul.innerHTML = '<li class="mut">Sin mensajes todavía.</li>'; return; }
+  ul.innerHTML = log.map(e =>
+    `<li><span class="hora">${hora(e.t)}</span>` +
+    `<span class="badge b-${esc(e.status)}">${esc(e.status)}</span>` +
+    `<span class="mut">${esc(e.id || '')}</span>` +
+    `<span>${esc(e.mensaje || '')}</span>` +
+    (e.local ? '<span class="mut">(app)</span>' : '') + `</li>`).join('');
+}
+
+/* ===== Mensajes del relay (SSE) ===== */
+function onEstado(m, ts){
+  if (!m.id) return;
+  agregarLog({id: String(m.id), status: String(m.status || ''), mensaje: String(m.mensaje || ''), t: ts, local: false});
+  actualizarBarra();
+}
+function onFiio(m, ts){
+  if (fiio && ts < fiio.ts) return; // conserva el más reciente
+  const free = Number(m.free), total = Number(m.total);
+  fiio = {
+    free: isFinite(free) ? free : null,
+    total: isFinite(total) ? total : null,
+    connected: !!m.connected,
+    ts
+  };
+  pintarMeta(); actualizarBarra();
+}
+
+function conectar(){
+  if (SIN_TOPIC) { pintarMeta(); return; }
+  try { if (es) es.close(); } catch (_) {}
+  es = new EventSource('https://ntfy.sh/' + TOPIC + '/sse?since=2h');
+  es.onopen = () => { conn = true; pintarMeta(); };
+  es.onerror = () => {
+    conn = false; pintarMeta();
+    if (es.readyState === EventSource.CLOSED) setTimeout(conectar, 10000);
+  };
+  es.onmessage = ev => {
+    let outer;
+    try { outer = JSON.parse(ev.data); } catch (_) { return; }
+    if (!outer || outer.event !== 'message') return;
+    if (outer.id) {
+      if (vistos.has(outer.id)) return;
+      vistos.add(outer.id);
+      if (vistos.size > 2000) vistos.clear();
+    }
+    let m;
+    try { m = JSON.parse(outer.message); } catch (_) { return; }
+    if (!m || typeof m !== 'object') return;
+    const ts = Number(outer.time) || Date.now() / 1000;
+    if (m.tipo === 'estado') onEstado(m, ts);
+    else if (m.tipo === 'fiio') onFiio(m, ts);
+  };
+}
+
+/* ===== Enviar pedido ===== */
+async function enviar(){
+  if (enviandoActivo() || sel.size === 0 || SIN_TOPIC) return;
+  const id = Date.now().toString(36);
+  const paths = [...sel];
+  const cuerpo = JSON.stringify({tipo: 'pedido', id, paths});
+  pend = id;
+  try { localStorage.setItem(K_PEND, id); } catch (_) {}
+  agregarLog({id, status: 'enviando', mensaje: `Publicando pedido de ${paths.length} canciones (${gbTxt(bytesSel())} GB)…`, t: Date.now() / 1000, local: true});
+  actualizarBarra();
+  try {
+    const r = await fetch('https://ntfy.sh/' + TOPIC, {method: 'POST', body: cuerpo});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    agregarLog({id, status: 'enviando', mensaje: 'Publicado en ntfy. Esperando respuesta del relay…', t: Date.now() / 1000, local: true});
+  } catch (err) {
+    agregarLog({id, status: 'error', mensaje: 'No se pudo publicar en ntfy: ' + (err && err.message ? err.message : err), t: Date.now() / 1000, local: true});
+  }
+  actualizarBarra();
+}
+
+/* ===== Arranque ===== */
+function iniciar(c){
+  cat = c;
+  cap = Number(c.cap_gb) > 0 ? Number(c.cap_gb) : CAP_GB_DEF;
+  indexar(c);
+  cargarSel();
+  $('#cargar').hidden = true;
+  $('#errCarga').textContent = '';
+  render();
+  pintarMeta();
+  pintarLog();
+  conectar();
+}
+
+function pedirArchivo(err){
+  $('#cargar').hidden = false;
+  $('#lista').innerHTML = '';
+  $('#errCarga').textContent = err ? 'Detalle: ' + (err.message || err) : '';
+  pintarLog();
+  pintarMeta();
+  actualizarBarra();
+}
+
+async function cargarCatalogo(){
+  try {
+    const r = await fetch('catalog.json', {cache: 'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const c = await r.json();
+    validar(c);
+    iniciar(c);
+  } catch (err) {
+    pedirArchivo(err);
+  }
+}
+
+/* ===== Eventos ===== */
+$('#lista').addEventListener('click', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const n = e.target.closest('.nodo');
+  if (!n) return;
+  const k = n.dataset.tog;
+  if (abierto.has(k)) abierto.delete(k); else abierto.add(k);
+  render();
+});
+
+$('#lista').addEventListener('change', e => {
+  const t = e.target;
+  if (!t.matches || !t.matches('input[type=checkbox]')) return;
+  const ai = Number(t.dataset.ai);
+  let paths;
+  if (t.dataset.k === 't') paths = [IDX[ai].albums[Number(t.dataset.bi)].tr[Number(t.dataset.ti)].p];
+  else if (t.dataset.k === 'b') paths = IDX[ai].albums[Number(t.dataset.bi)].paths;
+  else paths = IDX[ai].paths;
+  paths.forEach(p => { if (t.checked) sel.add(p); else sel.delete(p); });
+  guardarSel();
+  render();
+});
+
+let tBusq = null;
+$('#buscar').addEventListener('input', () => { clearTimeout(tBusq); tBusq = setTimeout(render, 120); });
+$('#btn-enviar').addEventListener('click', enviar);
+$('#btn-limpiar').addEventListener('click', () => {
+  if (!sel.size) return;
+  if (!confirm('¿Vaciar la selección?')) return;
+  sel.clear(); guardarSel(); render();
+});
+$('#archivo').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    const c = JSON.parse(await f.text());
+    validar(c);
+    iniciar(c);
+  } catch (err) {
+    $('#errCarga').textContent = 'Archivo inválido: ' + err.message;
+  }
+});
+
+// refresco periódico (antigüedad FiiO, vencimiento de la ventana de envío)
+setInterval(() => { pintarMeta(); actualizarBarra(); }, 5000);
+
+// estado persistido del último pedido
+try { pend = localStorage.getItem(K_PEND) || null; } catch (_) {}
+pintarLog();
+cargarCatalogo();
+})();
+</script>
+</body>
+</html>
