@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Biblioteca → FiiO</title>
+<title>Música de Safari 🦖 → FiiO</title>
 <style>
-:root{--bg:#0e0f13;--pan:#16181f;--pan2:#1d2029;--lin:#2a2e3a;--txt:#e7e9ef;--mut:#8a91a4;--acc:#d4a72c;--acc2:#f0c75e;--ok:#3fb27f;--err:#e0605c;--warn:#e3a33b;--info:#5b9be0}
+:root{--bg:#fff6e8;--pan:#fffdf8;--pan2:#fbeccf;--lin:#ecd2a6;--txt:#3b2716;--mut:#6f5640;--acc:#d9731a;--acc2:#f2b33d;--ok:#2e7d4f;--err:#b83227;--warn:#9a5b00;--info:#2b6cb0}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+html,body{margin:0;background:linear-gradient(180deg,#fff8ec 0%,#fde6c4 65%,#fbd6a0 100%) fixed;min-height:100%;color:var(--txt);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 button{font:inherit;color:var(--txt);background:var(--pan2);border:1px solid var(--lin);border-radius:8px;padding:8px 14px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--acc)}
 button:disabled{opacity:.4;cursor:not-allowed}
-button.primario{background:var(--acc);color:#171000;border-color:var(--acc);font-weight:600}
+button.primario{background:var(--acc);color:#2a1600;border-color:var(--acc);font-weight:600}
 button.primario:hover:not(:disabled){background:var(--acc2)}
-header{position:sticky;top:0;z-index:20;background:rgba(14,15,19,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--lin);padding:14px 18px 12px}
-h1{margin:0;font-size:19px;letter-spacing:.3px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,248,236,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--lin);padding:14px 18px 12px}
+h1{margin:0;font-size:20px;letter-spacing:.3px}
 h1 span{color:var(--acc)}
 .meta{color:var(--mut);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:6px;vertical-align:middle}
@@ -24,7 +24,7 @@ h1 span{color:var(--acc)}
 #buscar{flex:1;min-width:220px;background:var(--pan);border:1px solid var(--lin);color:var(--txt);border-radius:8px;padding:9px 12px;font-size:14px}
 #buscar:focus{outline:none;border-color:var(--acc)}
 main{max-width:1000px;margin:0 auto;padding:14px 18px 180px}
-#panel{background:var(--pan);border:1px solid var(--lin);border-radius:10px;margin-bottom:14px}
+#panel{background:var(--pan);border:1px solid var(--lin);border-radius:14px;margin-bottom:14px}
 #panel summary{padding:9px 12px;cursor:pointer;color:var(--mut)}
 #log{list-style:none;margin:0;padding:0 12px 10px;max-height:220px;overflow:auto;font-size:13px}
 #log li{padding:5px 0;border-top:1px solid var(--lin);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -35,7 +35,7 @@ main{max-width:1000px;margin:0 auto;padding:14px 18px 180px}
 .b-error{color:var(--err);border-color:var(--err)}
 .hora{color:var(--mut);font-size:12px;white-space:nowrap}
 .mut{color:var(--mut)}
-.artista{background:var(--pan);border:1px solid var(--lin);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.artista{background:var(--pan);border:1px solid var(--lin);border-radius:14px;margin-bottom:8px;overflow:hidden}
 .nodo{display:flex;align-items:center;gap:9px;padding:9px 12px;cursor:pointer;user-select:none}
 .nodo:hover{background:var(--pan2)}
 .flecha{width:12px;color:var(--mut);display:inline-block;transition:transform .15s}
@@ -50,12 +50,12 @@ main{max-width:1000px;margin:0 auto;padding:14px 18px 180px}
 .cancion{display:flex;align-items:center;gap:9px;padding:4px 8px;border-radius:6px;cursor:pointer}
 .cancion:hover{background:var(--pan2)}
 .cancion .nom{font-size:13.5px}
-.marcado .nom{color:var(--acc2)}
+.marcado .nom{color:#a9510d;font-weight:600}
 input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;flex:none;cursor:pointer}
-#barra{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(22,24,31,.97);backdrop-filter:blur(8px);border-top:1px solid var(--lin);padding:12px 18px 14px;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+#barra{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,250,242,.97);backdrop-filter:blur(8px);border-top:1px solid var(--lin);border-top-left-radius:16px;border-top-right-radius:16px;padding:12px 18px 14px;box-shadow:0 -8px 24px rgba(140,80,20,.18)}
 .b-top{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .b-sum{flex:1;min-width:200px;font-size:15px}
-.b-sum strong{font-size:18px;color:var(--acc2);font-variant-numeric:tabular-nums}
+.b-sum strong{font-size:18px;color:#a9510d;font-variant-numeric:tabular-nums}
 .b-acc{display:flex;gap:8px}
 .prog{max-width:1000px;margin:9px auto 0;height:9px;background:var(--pan2);border-radius:999px;overflow:hidden;border:1px solid var(--lin)}
 .prog>div{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
@@ -67,12 +67,27 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
 #cargar{max-width:560px;margin:40px auto;background:var(--pan);border:1px solid var(--lin);border-radius:12px;padding:22px}
 #cargar h2{margin:0 0 8px;font-size:17px}
 .vacio{color:var(--mut);text-align:center;padding:40px 0}
+/* --- Tema cálido 'perrito musical' + barra de carga del FiiO --- */
+.sub{font-size:13px;color:var(--mut);margin-top:2px}
+.sub span{color:var(--acc);font-weight:600}
+.fcard{max-width:1000px;margin:0 auto 14px;background:var(--pan);border:1px solid var(--lin);border-radius:16px;padding:12px 14px 13px;box-shadow:0 2px 10px rgba(140,80,20,.08)}
+.fc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}
+.fc-top strong{color:var(--txt)}
+.fc-pct{margin-left:auto;font-weight:700;color:#a9510d;font-variant-numeric:tabular-nums}
+.fc-est{font-size:12px;color:var(--mut)}
+.prog.fprog{margin:9px 0 0;max-width:none;height:14px;border-radius:999px}
+.prog.fprog>div{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.prog.fprog.alto>div{background:linear-gradient(90deg,#e8833a,#b83227)}
+.prog.fprog.off>div{background:repeating-linear-gradient(45deg,#d4cbbd 0 8px,#bfb4a3 8px 16px)}
+.fc-txt{margin-top:7px;font-size:13.5px;color:var(--txt)}
+.fc-txt.off{color:var(--mut);font-style:italic}
 @media (max-width:600px){.hijos{padding-left:14px}.tam{display:none}}
 </style>
 </head>
 <body>
 <header>
-  <h1>Biblioteca <span>→</span> FiiO</h1>
+  <h1>🐶 Música de Safari 🦖 <span>🎶</span></h1>
+  <div class="sub">Biblioteca <span>→</span> FiiO 🐾</div>
   <div class="meta" id="meta"></div>
   <div class="fila">
     <input id="buscar" type="search" placeholder="Buscar artista, álbum o canción…" autocomplete="off">
@@ -80,6 +95,16 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
 </header>
 
 <main>
+  <section id="fiio-carga" class="fcard" aria-label="Carga del FiiO">
+    <div class="fc-top">
+      <strong>🐾 Carga del FiiO</strong>
+      <span class="fc-pct" id="fc-pct"></span>
+      <span class="fc-est" id="fc-est"></span>
+    </div>
+    <div class="prog fprog off" id="fc-prog" role="progressbar" aria-label="Espacio usado del FiiO" aria-valuemin="0" aria-valuemax="100"><div id="fc-fill" style="width:100%"></div></div>
+    <div class="fc-txt off" id="fc-txt">FiiO no conectado</div>
+  </section>
+
   <details id="panel">
     <summary>Registro de estados del relay</summary>
     <ul id="log"></ul>
@@ -354,7 +379,36 @@ function onFiio(m, ts){
     connected: !!m.connected,
     ts
   };
-  pintarMeta(); actualizarBarra();
+  pintarMeta(); actualizarBarra(); pintarCarga();
+}
+
+/* ===== Carga real del FiiO (usado = total - free) ===== */
+function pintarCarga(){
+  const box = $('#fc-prog'), fill = $('#fc-fill'), txt = $('#fc-txt'), pct = $('#fc-pct'), est = $('#fc-est');
+  if (!box) return;
+  const min = fiio ? Math.max(0, Math.round((Date.now() / 1000 - fiio.ts) / 60)) : null;
+  const hayDatos = !!(fiio && fiio.connected && fiio.total > 0 && fiio.free != null);
+  box.classList.toggle('off', !hayDatos);
+  box.classList.remove('alto');
+  txt.classList.toggle('off', !hayDatos);
+  if (!hayDatos) {
+    fill.style.width = '100%';
+    box.removeAttribute('aria-valuenow');
+    pct.textContent = '';
+    txt.textContent = fiio && fiio.connected ? 'FiiO conectado · sin datos de espacio' : 'FiiO no conectado';
+    est.textContent = fiio ? 'última lectura hace ' + min + ' min' : 'sin lecturas aún';
+    return;
+  }
+  const total = fiio.total;
+  const free = Math.min(Math.max(0, fiio.free), total);
+  const usado = total - free;
+  const p = Math.min(100, usado / total * 100);
+  fill.style.width = p.toFixed(1) + '%';
+  box.classList.toggle('alto', p >= 90);
+  box.setAttribute('aria-valuenow', String(Math.round(p)));
+  pct.textContent = Math.round(p) + '% usado';
+  txt.textContent = gbTxt(usado) + ' GB cargados · ' + gbTxt(free) + ' GB libres de ' + gbTxt(total) + ' GB';
+  est.textContent = 'actualizado hace ' + min + ' min';
 }
 
 function conectar(){
@@ -418,6 +472,7 @@ function iniciar(c){
   $('#errCarga').textContent = '';
   render();
   pintarMeta();
+  pintarCarga();
   pintarLog();
   conectar();
 }
@@ -487,11 +542,12 @@ $('#archivo').addEventListener('change', async e => {
 });
 
 // refresco periódico (antigüedad FiiO, vencimiento de la ventana de envío)
-setInterval(() => { pintarMeta(); actualizarBarra(); }, 5000);
+setInterval(() => { pintarMeta(); actualizarBarra(); pintarCarga(); }, 5000);
 
 // estado persistido del último pedido
 try { pend = localStorage.getItem(K_PEND) || null; } catch (_) {}
 pintarLog();
+pintarCarga();
 cargarCatalogo();
 })();
 </script>
