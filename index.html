@@ -81,6 +81,17 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
 .prog.fprog.off>div{background:repeating-linear-gradient(45deg,#d4cbbd 0 8px,#bfb4a3 8px 16px)}
 .fc-txt{margin-top:7px;font-size:13.5px;color:var(--txt)}
 .fc-txt.off{color:var(--mut);font-style:italic}
+/* --- Pestañas + contenido del FiiO (borrado) --- */
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tab{background:var(--pan);border-radius:999px;padding:6px 14px}
+.tab.on{background:var(--acc);color:#2a1600;border-color:var(--acc);font-weight:600}
+.ff-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--pan);border:1px solid var(--lin);border-radius:14px;margin-bottom:8px;cursor:pointer}
+.ff-item:hover{background:var(--pan2)}
+.ff-item .nom{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ff-item.marcado .nom{color:#a9510d}
+.ff-item .tam{color:var(--mut);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ff-res{margin-left:auto;color:var(--mut);font-size:13px}
 @media (max-width:600px){.hijos{padding-left:14px}.tam{display:none}}
 </style>
 </head>
@@ -88,8 +99,12 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
 <header>
   <h1>🐶 Música de Safari 🦖 <span>🎶</span></h1>
   <div class="sub">Biblioteca <span>→</span> FiiO 🐾</div>
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-tab="bib" role="tab">🎶 Biblioteca</button>
+    <button class="tab" data-tab="fiio" role="tab">💽 Contenido del FiiO</button>
+  </nav>
   <div class="meta" id="meta"></div>
-  <div class="fila">
+  <div class="fila" id="fila-busq">
     <input id="buscar" type="search" placeholder="Buscar artista, álbum o canción…" autocomplete="off">
   </div>
 </header>
@@ -110,6 +125,7 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
     <ul id="log"></ul>
   </details>
 
+  <section id="vista-bib">
   <div id="cargar" hidden>
     <h2>No pude leer catalog.json</h2>
     <p class="mut">Si abriste este archivo con <code>file://</code>, el navegador bloquea <code>fetch</code>. Elegí manualmente el <code>catalog.json</code> de la misma carpeta:</p>
@@ -118,6 +134,19 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
   </div>
 
   <div id="lista"></div>
+  </section>
+
+  <section id="vista-fiio" hidden>
+    <div class="fcard">
+      <div class="fc-top">
+        <strong>💽 Lo que hay en el FiiO</strong>
+        <span class="ff-res" id="ff-res"></span>
+        <button id="ff-leer">🔄 Leer FiiO</button>
+      </div>
+      <div class="fc-est" id="ff-est">Sin listado todavía.</div>
+    </div>
+    <div id="ff-lista"></div>
+  </section>
 </main>
 
 <div id="barra">
@@ -133,19 +162,49 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
   <div class="b-est" id="b-est"></div>
 </div>
 
+<div id="barra-fiio" hidden>
+  <div class="b-top">
+    <div class="b-sum"><strong id="fb-n">0</strong> artistas marcados para borrar · <span id="fb-gb">0.0</span> GB</div>
+    <div class="b-acc">
+      <button id="fb-limpiar">Desmarcar</button>
+      <button id="fb-borrar" class="primario" disabled>Eliminar seleccionados</button>
+    </div>
+  </div>
+  <div class="b-aviso" id="fb-aviso"></div>
+  <div class="b-est" id="fb-est"></div>
+</div>
+
 <script>
 (function(){
 'use strict';
 
 /* ===== Configuración ===== */
 // El padre reemplaza este literal por el topic real de ntfy.
-const TOPIC = 'safari-fiio-c7ccf7e037559539a80befa1e9266db1e890e539010282c9';
+// FIX P0 01-12: el topic ya NO vive en el HTML (público): quien lea la página podría
+// publicar borrados. Se pide UNA VEZ y se guarda en localStorage del navegador.
+const TOPIC_LS = 'fiio_ntfy_topic';
+function getTopic() {
+  let t = localStorage.getItem(TOPIC_LS);
+  if (t && /^safari-fiio-[0-9a-f]{40,64}$/.test(t)) return t;
+  t = prompt('Ingresa el topic ntfy del FiiO (se guarda solo en este navegador):', '');
+  if (t) {
+    t = t.trim();
+    if (/^safari-fiio-[0-9a-f]{40,64}$/.test(t)) {
+      localStorage.setItem(TOPIC_LS, t);
+      return t;
+    }
+    alert('Formato inválido (safari-fiio-<hex>). Recarga e intenta de nuevo.');
+  }
+  return null;
+}
 const MARCA_PH = 'TOPIC_' + 'PLACEHOLDER'; // no se reemplaza por accidente
-const SIN_TOPIC = !TOPIC || TOPIC === MARCA_PH;
+const SIN_TOPIC = !getTopic() || getTopic() === MARCA_PH;
 const CAP_GB_DEF = 14.4;
 const GB = 1e9;                 // GB decimales (1 GB = 1.000.000.000 bytes)
 const K_SEL = 'fiio_dash_sel_v1';
 const K_PEND = 'fiio_dash_pend_v1';
+const K_PEND_B = 'fiio_dash_pendb_v1';
+const T0 = Date.now() / 1000;   // inicio de la página: replays anteriores no disparan acciones
 const VENTANA_MS = 5 * 60 * 1000; // sin respuesta del relay tras 5 min => se libera el botón
 
 /* ===== Estado ===== */
@@ -163,6 +222,10 @@ let log = [];
 let vistos = new Set();         // ids de mensajes ntfy ya procesados
 let conn = false;
 let es = null;
+let pendB = null;               // id del borrado pendiente
+let fsel = new Set();           // artistas del FiiO marcados para borrar
+let fiioLst = null;             // {artistas:[{n,b}], ts} último listado del FiiO
+let pendListar = null;          // id del último listado pedido
 
 /* ===== Utilidades ===== */
 const $ = s => document.querySelector(s);
@@ -279,11 +342,13 @@ function render(){
 }
 
 /* ===== Barra inferior ===== */
-function enviandoActivo(){
-  if (!pend || finales.has(pend)) return false;
-  const ts = parseInt(pend, 36);
+function activo(id){
+  if (!id || finales.has(id)) return false;
+  const ts = parseInt(id, 36);
   return isFinite(ts) && (Date.now() - ts) < VENTANA_MS;
 }
+function enviandoActivo(){ return activo(pend); }
+function enviandoBorrar(){ return activo(pendB); }
 
 function actualizarBarra(){
   if (!cat) return;
@@ -307,7 +372,7 @@ function actualizarBarra(){
   $('#b-aviso').innerHTML = av.join('<br>');
 
   const btn = $('#btn-enviar');
-  btn.disabled = n === 0 || over || enviando || SIN_TOPIC;
+  btn.disabled = n === 0 || over || enviando || enviandoBorrar() || SIN_TOPIC;
   btn.textContent = enviando ? 'Enviando…' : 'Enviar al FiiO';
 
   let est = '';
@@ -369,6 +434,16 @@ function onEstado(m, ts){
   if (!m.id) return;
   agregarLog({id: String(m.id), status: String(m.status || ''), mensaje: String(m.mensaje || ''), t: ts, local: false});
   actualizarBarra();
+  if (m.accion === 'listar') $('#ff-est').textContent = String(m.mensaje || m.estado || '');
+  if (m.accion === 'delete') {
+    actualizarBarraFiio();
+    if (String(m.id) === pendB && m.estado === 'delete_ok' && ts >= T0 - 5) {
+      fsel.clear();
+      renderFiio();
+      actualizarBarraFiio();
+      pedirListado();   // el listado de antes del borrado ya no sirve
+    }
+  }
 }
 function onFiio(m, ts){
   if (fiio && ts < fiio.ts) return; // conserva el más reciente
@@ -414,7 +489,7 @@ function pintarCarga(){
 function conectar(){
   if (SIN_TOPIC) { pintarMeta(); return; }
   try { if (es) es.close(); } catch (_) {}
-  es = new EventSource('https://ntfy.sh/' + TOPIC + '/sse?since=2h');
+  es = new EventSource('https://ntfy.sh/' + getTopic() + '/sse?since=2h');
   es.onopen = () => { conn = true; pintarMeta(); };
   es.onerror = () => {
     conn = false; pintarMeta();
@@ -435,12 +510,13 @@ function conectar(){
     const ts = Number(outer.time) || Date.now() / 1000;
     if (m.tipo === 'estado') onEstado(m, ts);
     else if (m.tipo === 'fiio') onFiio(m, ts);
+    else if (m.tipo === 'fiio_contenido') onContenido(m, outer, ts);
   };
 }
 
 /* ===== Enviar pedido ===== */
 async function enviar(){
-  if (enviandoActivo() || sel.size === 0 || SIN_TOPIC) return;
+  if (enviandoActivo() || enviandoBorrar() || sel.size === 0 || SIN_TOPIC) return;
   const id = Date.now().toString(36);
   const paths = [...sel];
   const cuerpo = JSON.stringify({tipo: 'pedido', id, paths});
@@ -453,13 +529,130 @@ async function enviar(){
     const fd = new FormData();
     fd.append('message', JSON.stringify({tipo: 'pedido', id}));
     fd.append('file', new Blob([cuerpo], {type: 'application/json'}), 'sel-' + id + '.json');
-    const r = await fetch('https://ntfy.sh/' + TOPIC, {method: 'POST', body: fd});
+    const r = await fetch('https://ntfy.sh/' + getTopic(), {method: 'POST', body: fd});
     if (!r.ok) throw new Error('HTTP ' + r.status);
     agregarLog({id, status: 'enviando', mensaje: 'Publicado en ntfy. Esperando respuesta del relay…', t: Date.now() / 1000, local: true});
   } catch (err) {
     agregarLog({id, status: 'error', mensaje: 'No se pudo publicar en ntfy: ' + (err && err.message ? err.message : err), t: Date.now() / 1000, local: true});
   }
   actualizarBarra();
+}
+
+/* ===== Pestañas ===== */
+function mostrarVista(v){
+  const bib = v === 'bib';
+  $('#vista-bib').hidden = !bib;
+  $('#vista-fiio').hidden = bib;
+  $('#barra').hidden = !bib;
+  $('#barra-fiio').hidden = bib;
+  $('#fila-busq').hidden = !bib;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === v));
+  if (!bib) {
+    renderFiio();
+    actualizarBarraFiio();
+    if (!fiioLst && !pendListar) pedirListado();
+  }
+}
+
+/* ===== Contenido del FiiO: listado y borrado ===== */
+async function pedirListado(){
+  if (SIN_TOPIC) { $('#ff-est').textContent = 'Topic de ntfy no configurado.'; return; }
+  const id = Date.now().toString(36);
+  pendListar = id;
+  $('#ff-est').textContent = 'Pidiendo listado al relay (el poller responde cada 2 min)…';
+  try {
+    const r = await fetch('https://ntfy.sh/' + getTopic(), {method: 'POST', body: JSON.stringify({tipo: 'listar', id})});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+  } catch (err) {
+    $('#ff-est').textContent = 'No se pudo pedir el listado: ' + (err && err.message ? err.message : err);
+  }
+}
+
+async function onContenido(m, outer, ts){
+  if (fiioLst && ts < fiioLst.ts) return;   // conserva el más reciente
+  const url = outer.attachment && outer.attachment.url;
+  if (!url) return;
+  try {
+    const r = await fetch(url, {cache: 'no-store'});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    if (fiioLst && ts < fiioLst.ts) return;
+    fiioLst = {artistas: Array.isArray(d.artistas) ? d.artistas : [], ts};
+    fsel = new Set([...fsel].filter(n => fiioLst.artistas.some(a => a.n === n)));
+    $('#ff-est').textContent = '';
+    renderFiio();
+    actualizarBarraFiio();
+  } catch (err) {
+    if (ts >= T0 - 5) $('#ff-est').textContent = 'No se pudo leer el listado del FiiO: ' + (err && err.message ? err.message : err);
+  }
+}
+
+function renderFiio(){
+  const box = $('#ff-lista');
+  if (!fiioLst) {
+    box.innerHTML = '<div class="vacio">Todavía no hay listado del FiiO.</div>';
+    $('#ff-res').textContent = '';
+    return;
+  }
+  const arr = fiioLst.artistas;
+  const usado = arr.reduce((s, a) => s + (Number(a.b) || 0), 0);
+  const min = Math.max(0, Math.round((Date.now() / 1000 - fiioLst.ts) / 60));
+  $('#ff-res').textContent = arr.length + ' artistas · ' + gbTxt(usado) + ' GB · listado hace ' + min + ' min';
+  if (!arr.length) { box.innerHTML = '<div class="vacio">El FiiO no tiene carpetas de artista bajo Música/.</div>'; return; }
+  box.innerHTML = arr.map((a, i) => {
+    const on = fsel.has(a.n);
+    return `<label class="ff-item${on ? ' marcado' : ''}"><input type="checkbox" data-fi="${i}"${on ? ' checked' : ''} aria-label="Artista ${esc(a.n)}">` +
+      `<span class="nom">${esc(a.n)}</span><span class="tam">${tamTxt(a.b)}</span></label>`;
+  }).join('');
+}
+
+function actualizarBarraFiio(){
+  let usado = 0;
+  if (fiioLst) for (const a of fiioLst.artistas) if (fsel.has(a.n)) usado += Number(a.b) || 0;
+  $('#fb-n').textContent = fsel.size;
+  $('#fb-gb').textContent = gbTxt(usado);
+  const musica = enviandoActivo();
+  const borrando = enviandoBorrar();
+  const btn = $('#fb-borrar');
+  btn.disabled = fsel.size === 0 || musica || borrando || SIN_TOPIC;
+  btn.textContent = borrando ? 'Borrando…' : 'Eliminar seleccionados';
+  const av = [];
+  if (musica) av.push('<span class="aviso-ambar">Hay un pedido de música en curso: el borrado se habilita al terminar.</span>');
+  if (SIN_TOPIC) av.push('<span class="aviso-rojo">Topic de ntfy no configurado: no se puede enviar.</span>');
+  $('#fb-aviso').innerHTML = av.join('<br>');
+  let est = '';
+  if (pendB) {
+    const u = ultEstado.get(pendB);
+    if (finales.has(pendB)) est = `Último borrado (${esc(pendB)}): ${esc(u ? u.status : '')}${u && u.mensaje ? ' — ' + esc(u.mensaje) : ''}`;
+    else if (borrando) est = `Borrado ${esc(pendB)}: ${esc(u ? u.status : 'publicado, esperando al relay')}…`;
+    else est = `Borrado ${esc(pendB)} sin respuesta del relay tras 5 min.`;
+  }
+  $('#fb-est').innerHTML = est;
+}
+
+async function borrarSeleccion(){
+  if (!fsel.size || enviandoBorrar() || enviandoActivo() || SIN_TOPIC) return;
+  const n = fsel.size;
+  const plural = n === 1 ? 'artista' : 'artistas';
+  if (!confirm(`¿Borrar ${n} ${plural}?\n\nSe borran sus carpetas del FiiO. Las copias en ~/Música no se tocan.`)) return;
+  const id = Date.now().toString(36);
+  const items = [...fsel].sort().map(x => 'Música/' + x);
+  const cuerpo = JSON.stringify({action: 'delete', items, tipo: 'pedido', id});
+  pendB = id;
+  try { localStorage.setItem(K_PEND_B, id); } catch (_) {}
+  agregarLog({id, status: 'enviando', mensaje: `Publicando borrado de ${n} ${plural}…`, t: Date.now() / 1000, local: true});
+  actualizarBarraFiio();
+  try {
+    const fd = new FormData();
+    fd.append('message', JSON.stringify({tipo: 'pedido', id}));
+    fd.append('file', new Blob([cuerpo], {type: 'application/json'}), 'borrar-' + id + '.json');
+    const r = await fetch('https://ntfy.sh/' + getTopic(), {method: 'POST', body: fd});
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    agregarLog({id, status: 'enviando', mensaje: 'Publicado en ntfy. Esperando respuesta del relay…', t: Date.now() / 1000, local: true});
+  } catch (err) {
+    agregarLog({id, status: 'error', mensaje: 'No se pudo publicar en ntfy: ' + (err && err.message ? err.message : err), t: Date.now() / 1000, local: true});
+  }
+  actualizarBarraFiio();
 }
 
 /* ===== Arranque ===== */
@@ -524,6 +717,19 @@ $('#lista').addEventListener('change', e => {
 let tBusq = null;
 $('#buscar').addEventListener('input', () => { clearTimeout(tBusq); tBusq = setTimeout(render, 120); });
 $('#btn-enviar').addEventListener('click', enviar);
+$('#fb-borrar').addEventListener('click', borrarSeleccion);
+$('#fb-limpiar').addEventListener('click', () => { fsel.clear(); renderFiio(); actualizarBarraFiio(); });
+$('#ff-leer').addEventListener('click', () => pedirListado());
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => mostrarVista(b.dataset.tab)));
+$('#ff-lista').addEventListener('change', e => {
+  const t = e.target;
+  if (!t.matches || !t.matches('input[type=checkbox]') || !fiioLst) return;
+  const a = fiioLst.artistas[Number(t.dataset.fi)];
+  if (!a) return;
+  if (t.checked) fsel.add(a.n); else fsel.delete(a.n);
+  t.closest('.ff-item').classList.toggle('marcado', t.checked);
+  actualizarBarraFiio();
+});
 $('#btn-limpiar').addEventListener('click', () => {
   if (!sel.size) return;
   if (!confirm('¿Vaciar la selección?')) return;
@@ -542,10 +748,12 @@ $('#archivo').addEventListener('change', async e => {
 });
 
 // refresco periódico (antigüedad FiiO, vencimiento de la ventana de envío)
-setInterval(() => { pintarMeta(); actualizarBarra(); pintarCarga(); }, 5000);
+setInterval(() => { pintarMeta(); actualizarBarra(); pintarCarga(); actualizarBarraFiio(); }, 5000);
 
 // estado persistido del último pedido
 try { pend = localStorage.getItem(K_PEND) || null; } catch (_) {}
+try { pendB = localStorage.getItem(K_PEND_B) || null; } catch (_) {}
+actualizarBarraFiio();
 pintarLog();
 pintarCarga();
 cargarCatalogo();
