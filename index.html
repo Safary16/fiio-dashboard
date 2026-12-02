@@ -93,7 +93,32 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
 .ff-item .tam{color:var(--mut);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ff-res{margin-left:auto;color:var(--mut);font-size:13px}
 @media (max-width:600px){.hijos{padding-left:14px}.tam{display:none}}
-.sp,.dp{background:#222;border:1px solid #3a3a3a;border-radius:6px;color:#ccc;cursor:pointer;font-size:12px;padding:2px 6px;margin-left:4px}.sp:hover{background:#1f6feb;border-color:#1f6feb}.dp:hover{background:#6e40c9;border-color:#6e40c9}</style>
+.sp,.dp{background:#222;border:1px solid #3a3a3a;border-radius:6px;color:#ccc;cursor:pointer;font-size:12px;padding:2px 6px;margin-left:4px}.sp:hover{background:#1f6feb;border-color:#1f6feb}.dp:hover{background:#6e40c9;border-color:#6e40c9}.sn-now{margin-top:6px;font-size:15px;line-height:1.35}
+.sn-now small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.sn-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.sn-ctl>button{font-size:17px;padding:6px 14px}
+.sn-vol{display:flex;align-items:center;gap:8px;flex:1;min-width:190px}
+.sn-vol input{flex:1;min-width:0}
+.sn-chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
+.sn-chips button{border-radius:999px;padding:5px 12px;font-size:13px}
+.sn-chips button.on{background:var(--acc);border-color:var(--acc);color:#2a1600;font-weight:600}
+.sn-row{display:flex;align-items:center;gap:10px;margin:7px 0}
+.sn-row input[type=range]{flex:1;min-width:0}
+.sn-lbl{width:62px;flex:none;color:var(--mut);font-size:13px}
+.sn-val{width:40px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.sn-tv{margin-top:8px;font-size:13px;color:var(--mut);display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.sn-eq .sn-row{margin:3px 0}
+.sn-cola{margin:8px 0 0;padding-left:30px;max-height:340px;overflow:auto;font-size:13.5px}
+.sn-cola li{padding:4px 6px;border-radius:6px;cursor:pointer}
+.sn-cola li:hover{background:var(--pan2)}
+.sn-cola li.on{background:var(--pan2);font-weight:700;color:#a9510d}
+.sn-cola li small{color:var(--mut);font-weight:400}
+.sn-listas .ff-item{cursor:default;gap:6px}
+.sn-listas .ff-item button{padding:5px 10px}
+input[type=range]{accent-color:var(--acc)}
+.b-sonos button{padding:8px 11px}
+#sn-err{color:var(--err);font-weight:600}
+</style>
 </head>
 <body>
 <header>
@@ -102,6 +127,7 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
   <nav class="tabs" role="tablist">
     <button class="tab on" data-tab="bib" role="tab">🎶 Biblioteca</button>
     <button class="tab" data-tab="fiio" role="tab">💽 Contenido del FiiO</button>
+    <button class="tab" data-tab="sonos" role="tab">🔊 Sonos</button>
   </nav>
   <div class="meta" id="meta"></div>
   <div class="fila" id="fila-busq">
@@ -147,6 +173,50 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
     </div>
     <div id="ff-lista"></div>
   </section>
+
+  <section id="vista-sonos" hidden>
+    <div class="fcard" id="sn-err" hidden></div>
+    <div id="sn-cont">
+    <div class="fcard">
+      <div class="fc-top"><strong>🔊 Ahora suena</strong><span class="ff-res" id="sn-estado"></span></div>
+      <div class="sn-now" id="sn-now"><span class="mut">Cargando…</span></div>
+      <div class="sn-ctl">
+        <button data-a="prev" title="Anterior (cola)">⏮</button>
+        <button data-a="toggle" id="sn-pp" title="Pausa / seguir">⏯</button>
+        <button data-a="next" title="Siguiente (cola)">⏭</button>
+        <label class="sn-vol" title="Volumen del Sonos">🔈<input type="range" id="sn-vol" min="0" max="100" step="1"><span id="sn-vol-n" class="sn-val"></span></label>
+      </div>
+    </div>
+    <div class="fcard">
+      <div class="fc-top"><strong>🎚️ Ecualizador del Playbase</strong><span class="ff-res">lo aplica el parlante</span></div>
+      <div class="sn-chips" id="sn-hw-pre"></div>
+      <div class="sn-row"><label><input type="checkbox" id="sn-trueplay"> <b>Trueplay</b></label></div>
+      <div class="fc-est" id="sn-tp-nota"></div>
+      <div class="sn-row"><span class="sn-lbl">Graves</span><input type="range" id="sn-bass" min="-10" max="10" step="1"><span id="sn-bass-n" class="sn-val"></span></div>
+      <div class="sn-row"><span class="sn-lbl">Agudos</span><input type="range" id="sn-treble" min="-10" max="10" step="1"><span id="sn-treble-n" class="sn-val"></span></div>
+      <div class="sn-row"><label><input type="checkbox" id="sn-loudness"> Loudness <span class="mut">(refuerza graves y agudos a volumen bajo)</span></label></div>
+      <div class="sn-tv">Solo afectan el audio de la TV: <label><input type="checkbox" id="sn-night"> Modo noche</label><label><input type="checkbox" id="sn-dialog"> Realce de voces</label></div>
+    </div>
+    <div class="fcard">
+      <div class="fc-top"><strong>🎛️ EQ de 10 bandas</strong><span class="ff-res">lo aplica el PC antes de enviar</span></div>
+      <div class="sn-row"><label><input type="checkbox" id="sn-sw-on"> Activado</label><button id="sn-sw-aplicar" style="margin-left:auto">Aplicar a lo que suena</button></div>
+      <div class="sn-chips" id="sn-sw-pre"></div>
+      <div class="sn-eq" id="sn-eq"></div>
+      <div class="fc-est" id="sn-sw-est"></div>
+      <div class="fc-est">El PC procesa cada canción antes de mandarla (1–3 s extra al partir). Si subes bandas, el PC baja un poco el volumen general para que no sature: compénsalo con el volumen del Sonos. «Playbase sin Sub» recorta los graves más profundos, que un parlante de este tamaño sin Sub casi no alcanza: así deja más margen limpio para el resto.</div>
+    </div>
+    <div class="fcard">
+      <div class="fc-top"><strong>📜 Cola del Sonos</strong><span class="ff-res" id="sn-cola-n"></span></div>
+      <div class="sn-chips"><button id="sn-shuffle">🔀 Aleatorio</button><button id="sn-repeat">🔁 Repetir</button><button id="sn-cola-guardar">💾 Guardar como lista</button><button id="sn-cola-vaciar">🗑 Vaciar</button></div>
+      <ol class="sn-cola" id="sn-cola"></ol>
+    </div>
+    <div class="fcard">
+      <div class="fc-top"><strong>📚 Mis listas</strong><span class="ff-res" id="sn-listas-n"></span></div>
+      <div class="sn-listas" id="sn-listas"></div>
+      <div class="fc-est">Para crear una: en 🎶 Biblioteca marca canciones o álbumes y toca «💾 Lista». Quedan en el orden en que los marcaste.</div>
+    </div>
+    </div>
+  </section>
 </main>
 
 <div id="barra">
@@ -155,6 +225,11 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
     <div class="b-acc">
       <button id="btn-limpiar">Vaciar</button>
       <button id="btn-enviar" class="primario" disabled>Enviar al FiiO</button>
+    </div>
+    <div class="b-acc b-sonos" id="b-sonos">
+      <button id="bs-play" disabled title="Reproducir la selección en el Sonos (reemplaza la cola)">🔊 Sonos</button>
+      <button id="bs-cola" disabled title="Agregar la selección al final de la cola del Sonos">➕ Cola</button>
+      <button id="bs-lista" disabled title="Guardar la selección como lista">💾 Lista</button>
     </div>
   </div>
   <div class="prog" id="prog"><div id="b-fill"></div></div>
@@ -220,10 +295,12 @@ function getTok(){
   if (/^tk_[A-Za-z0-9]+$/.test(k)) { localStorage.setItem(TOK_LS, k); return k; }
   return null;
 }
-function authOpts(o){
-  const k = getTok(); if (!k) return o;
-  o.headers = Object.assign({}, o.headers || {}, {Authorization: 'Bearer ' + k});
-  return o;
+function urlPub(params){
+  // Token por query (?auth=): igual en todos los navegadores y sin preflight CORS.
+  const q = new URLSearchParams(params || {});
+  const k = getTok(); if (k) q.set('auth', btoa('Bearer ' + k));
+  const s = q.toString();
+  return getServer() + '/' + getTopic() + (s ? '?' + s : '');
 }
 function sseAuth(){
   const k = getTok(); if (!k) return '';
@@ -417,6 +494,7 @@ function actualizarBarra(){
     else est = `Pedido ${esc(pend)} sin respuesta del relay tras 5 min.`;
   }
   $('#b-est').innerHTML = est;
+  if (window.__sonosBarra) window.__sonosBarra();
 }
 
 /* ===== Meta / FiiO / relay ===== */
@@ -559,11 +637,9 @@ async function enviar(){
   agregarLog({id, status: 'enviando', mensaje: `Publicando pedido de ${paths.length} canciones (${gbTxt(bytesSel())} GB)…`, t: Date.now() / 1000, local: true});
   actualizarBarra();
   try {
-    // La lista puede superar el límite de 4 KB de ntfy: se sube como ADJUNTO.
-    const fd = new FormData();
-    fd.append('message', JSON.stringify({tipo: 'pedido', id}));
-    fd.append('file', new Blob([cuerpo], {type: 'application/json'}), 'sel-' + id + '.json');
-    const r = await fetch(getServer() + '/' + getTopic(), authOpts({method: 'POST', body: fd}));
+    // La lista puede superar el límite de 4 KB de ntfy: va como ADJUNTO (JSON crudo + filename por query).
+    // FIX 01-12: ntfy no interpreta multipart; un FormData llegaba como texto crudo y el poller lo descartaba.
+    const r = await fetch(urlPub({filename: 'sel-' + id + '.json', message: JSON.stringify({tipo: 'pedido', id})}), {method: 'POST', body: cuerpo});
     if (!r.ok) throw new Error('HTTP ' + r.status);
     agregarLog({id, status: 'enviando', mensaje: 'Publicado en ntfy. Esperando respuesta del relay…', t: Date.now() / 1000, local: true});
   } catch (err) {
@@ -574,18 +650,22 @@ async function enviar(){
 
 /* ===== Pestañas ===== */
 function mostrarVista(v){
-  const bib = v === 'bib';
+  const bib = v === 'bib', fii = v === 'fiio', son = v === 'sonos';
   $('#vista-bib').hidden = !bib;
-  $('#vista-fiio').hidden = bib;
+  $('#vista-fiio').hidden = !fii;
+  const vs = document.getElementById('vista-sonos'); if (vs) vs.hidden = !son;
   $('#barra').hidden = !bib;
-  $('#barra-fiio').hidden = bib;
+  $('#barra-fiio').hidden = !fii;
   $('#fila-busq').hidden = !bib;
+  $('#fiio-carga').hidden = son;
+  $('#panel').hidden = son;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === v));
-  if (!bib) {
+  if (fii) {
     renderFiio();
     actualizarBarraFiio();
     if (!fiioLst && !pendListar) pedirListado();
   }
+  window.dispatchEvent(new CustomEvent('vista', {detail: v}));
 }
 
 /* ===== Contenido del FiiO: listado y borrado ===== */
@@ -595,7 +675,7 @@ async function pedirListado(){
   pendListar = id;
   $('#ff-est').textContent = 'Pidiendo listado al relay (el poller responde cada 2 min)…';
   try {
-    const r = await fetch(getServer() + '/' + getTopic(), authOpts({method: 'POST', body: JSON.stringify({tipo: 'listar', id})}));
+    const r = await fetch(urlPub(), {method: 'POST', body: JSON.stringify({tipo: 'listar', id})});
     if (!r.ok) throw new Error('HTTP ' + r.status);
   } catch (err) {
     $('#ff-est').textContent = 'No se pudo pedir el listado: ' + (err && err.message ? err.message : err);
@@ -677,10 +757,7 @@ async function borrarSeleccion(){
   agregarLog({id, status: 'enviando', mensaje: `Publicando borrado de ${n} ${plural}…`, t: Date.now() / 1000, local: true});
   actualizarBarraFiio();
   try {
-    const fd = new FormData();
-    fd.append('message', JSON.stringify({tipo: 'pedido', id}));
-    fd.append('file', new Blob([cuerpo], {type: 'application/json'}), 'borrar-' + id + '.json');
-    const r = await fetch(getServer() + '/' + getTopic(), authOpts({method: 'POST', body: fd}));
+    const r = await fetch(urlPub({filename: 'borrar-' + id + '.json', message: JSON.stringify({tipo: 'pedido', id})}), {method: 'POST', body: cuerpo});
     if (!r.ok) throw new Error('HTTP ' + r.status);
     agregarLog({id, status: 'enviando', mensaje: 'Publicado en ntfy. Esperando respuesta del relay…', t: Date.now() / 1000, local: true});
   } catch (err) {
@@ -791,22 +868,310 @@ actualizarBarraFiio();
 pintarLog();
 pintarCarga();
 cargarCatalogo();
+window.__dash = {sel: () => sel, guardarSel, render, mostrarVista, actualizarBarra};
 })();
 
-/* ===== Control Sonos / DAC (integración 01-12) ===== */
+/* ===== Sonos: reproducción, cola, listas y ecualización (Flaco 01-12) ===== */
+(function(){
+'use strict';
+const D = window.__dash || null;
+const LAN = /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|127\.|localhost$)/.test(location.hostname);
 const API = 'http://' + location.hostname + ':8092';
-function toastPlay(m){ let t=document.createElement('div'); t.textContent=m; t.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#1f6feb;color:#fff;padding:8px 16px;border-radius:20px;z-index:99;font-size:13px'; document.body.appendChild(t); setTimeout(()=>t.remove(),3500); }
-async function llama(ruta, path){
+const q = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const ETQ = ['31', '62', '125', '250', '500', '1k', '2k', '4k', '8k', '16k'];
+const PRE_SW = {
+  'Plano':            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  'Playbase sin Sub': [-6, -1, 0, 0, 0, 0, 0, 0, 0, 0],
+  'Más cuerpo':       [-4, 3, 3, 1, 0, 0, 0, 0, 0, 0],
+  'Voces y podcast':  [-6, -3, -1, 0, 1, 2, 3, 2, 0, -1],
+  'Brillo':           [0, 0, 0, 0, 0, 0, 1, 2, 3, 2]
+};
+const PRE_HW = {
+  'Trueplay':   {trueplay: true, bass: 0, treble: 0, loudness: true},
+  'Neutro':     {trueplay: false, bass: 0, treble: 0, loudness: true},
+  'Más graves': {bass: 4, treble: 1, loudness: true},
+  'Más claro':  {bass: -1, treble: 3, loudness: true}
+};
+let est = null, tPoll = null, tCola = null, visible = false, swSucio = false, tSw = null, arrastrando = null;
+const tHw = {};
+
+function toast(m, mal){
+  const t = document.createElement('div');
+  t.textContent = m;
+  t.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:99;max-width:92vw;background:' + (mal ? '#b83227' : '#2e7d4f') + ';color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:0 4px 18px rgba(0,0,0,.25)';
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), mal ? 6000 : 3500);
+}
+async function api(ruta, body){
+  const o = body === undefined ? {cache: 'no-store'} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)};
+  let r;
+  try { r = await fetch(API + ruta, o); }
+  catch (e) { throw new Error('no llego al PC (' + API + ')'); }
+  let j = {};
+  try { j = await r.json(); } catch (_) {}
+  if (!r.ok || j.error) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+function seleccion(){ return D ? [...D.sel()] : []; }
+function sgn(v){ v = Number(v) || 0; return (v > 0 ? '+' : '') + v; }
+
+/* --- barra de la Biblioteca --- */
+window.__sonosBarra = function(){
+  const n = D ? D.sel().size : 0;
+  ['#bs-play', '#bs-cola', '#bs-lista'].forEach(id => { const b = q(id); if (b) b.disabled = !LAN || n === 0; });
+};
+async function selACola(modo){
+  const paths = seleccion();
+  if (!paths.length) return;
+  q('#bs-play').disabled = q('#bs-cola').disabled = true;
+  toast(modo === 'reemplazar' ? `Preparando ${paths.length} canciones en el Sonos…` : `Agregando ${paths.length} a la cola…`);
   try {
-    const r = await fetch(API + ruta, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({path})});
-    const j = await r.json();
-    toastPlay(j.error ? ('✗ ' + j.error) : (ruta === '/play' ? '🔊 Sonos: ' + (j.sonos || 'OK') : '🎧 DAC: ' + (j.dac || 'OK')));
-  } catch (e) { toastPlay('✗ no llego a ' + API); }
+    const j = await api('/cola', {paths, modo});
+    toast((modo === 'reemplazar' ? '🔊 Sonando en el Sonos: ' : '➕ En la cola: ') + j.n + ' canciones' + (j.omitidas ? ` (${j.omitidas} no encontradas)` : ''));
+    if (visible) { refrescar(); cargarCola(); }
+  } catch (e) { toast('✗ ' + e.message, true); }
+  window.__sonosBarra();
+}
+async function selALista(){
+  const paths = seleccion();
+  if (!paths.length) return;
+  const d = new Date();
+  const sug = 'Lista ' + d.toLocaleDateString('es-CL') + ' ' + d.toLocaleTimeString('es-CL', {hour: '2-digit', minute: '2-digit'});
+  const nombre = prompt(`Nombre de la lista (${paths.length} canciones):`, sug);
+  if (!nombre || !nombre.trim()) return;
+  try {
+    const j = await api('/listas', {nombre: nombre.trim(), paths});
+    toast(`💾 Lista «${j.nombre}» guardada: ${j.n} canciones`);
+    cargarListas();
+  } catch (e) { toast('✗ ' + e.message, true); }
+}
+
+/* --- vista Sonos --- */
+function pintar(e){
+  est = e;
+  const s = e.sonos || {};
+  const partes = (s.path || '').split('/');
+  const tit = s.titulo || (s.path ? partes[partes.length - 1].replace(/\.[^.]+$/, '').replace(/^\d{1,3}\s*[-._]\s*/, '') : '');
+  const art = s.artista || (partes.length >= 3 && partes[0][0] !== '_' ? partes[0] : '');
+  const alb = s.album || (partes.length >= 3 ? partes[1] : '');
+  const estados = {PLAYING: '▶ sonando', PAUSED_PLAYBACK: '⏸ en pausa', STOPPED: '⏹ detenido', TRANSITIONING: '… cargando'};
+  q('#sn-estado').textContent = (estados[s.estado] || s.estado || '') + (s.eq_pc ? ' · con EQ del PC' : '');
+  q('#sn-now').innerHTML = tit
+    ? `<b>${esc(tit)}</b><small>${esc([art, alb].filter(Boolean).join(' · '))}${s.en_cola ? ` · tema ${s.indice + 1} de la cola` : ''}</small>`
+    : '<span class="mut">Nada sonando desde la biblioteca.</span>';
+  q('#sn-pp').textContent = s.estado === 'PLAYING' ? '⏸' : '▶';
+  const h = e.eq_hw || {};
+  if (arrastrando !== 'vol') { q('#sn-vol').value = h.volume ?? 0; q('#sn-vol-n').textContent = h.volume ?? '—'; }
+  if (arrastrando !== 'bass') { q('#sn-bass').value = h.bass ?? 0; q('#sn-bass-n').textContent = sgn(h.bass); }
+  if (arrastrando !== 'treble') { q('#sn-treble').value = h.treble ?? 0; q('#sn-treble-n').textContent = sgn(h.treble); }
+  q('#sn-loudness').checked = !!h.loudness;
+  q('#sn-night').checked = !!h.night_mode;
+  q('#sn-dialog').checked = !!h.dialog_mode;
+  const tp = q('#sn-trueplay');
+  tp.disabled = h.trueplay == null;
+  tp.checked = !!h.trueplay;
+  q('#sn-tp-nota').textContent = h.trueplay == null
+    ? 'Sin calibración Trueplay guardada: se hace con la app Sonos en un iPhone o iPad.'
+    : 'Corrige la respuesta del Playbase según tu sala, con la calibración guardada en el parlante. Es la corrección más fiel al hardware.';
+  document.querySelectorAll('#sn-hw-pre button').forEach(b => {
+    const p = PRE_HW[b.dataset.p];
+    b.classList.toggle('on', !!p && Object.keys(p).every(k => (k === 'trueplay' && h.trueplay == null) || h[k] === p[k]));
+  });
+  if (!swSucio) pintarSw(e.eq_sw || {});
+  const modo = s.modo || '';
+  q('#sn-shuffle').classList.toggle('on', /SHUFFLE/.test(modo));
+  q('#sn-repeat').classList.toggle('on', /REPEAT/.test(modo) || modo === 'SHUFFLE');
+}
+function eqPlano(b){ return b.every(x => Math.abs(Number(x) || 0) < 0.1); }
+function marcarPresetSw(nombre){ document.querySelectorAll('#sn-sw-pre button').forEach(b => b.classList.toggle('on', b.dataset.p === nombre)); }
+function bandasUI(){ return [...document.querySelectorAll('#sn-eq input[type=range]')].map(r => Number(r.value)); }
+function presetSwActual(){
+  const b = bandasUI();
+  const hit = Object.entries(PRE_SW).find(([, v]) => v.every((x, i) => Math.abs(x - b[i]) < 0.01));
+  return hit ? hit[0] : 'Personalizado';
+}
+function pintarSw(sw){
+  q('#sn-sw-on').checked = !!sw.activo;
+  const b = sw.bandas || new Array(10).fill(0);
+  document.querySelectorAll('#sn-eq input[type=range]').forEach((r, i) => { r.value = b[i] || 0; q('#sn-eqv-' + i).textContent = sgn(b[i] || 0); });
+  marcarPresetSw(sw.preset || '');
+  q('#sn-sw-est').textContent = !sw.activo ? 'Apagado: el Sonos recibe el archivo original.'
+    : (eqPlano(b) ? 'Activado, pero con todas las bandas en 0: no cambia nada.' : 'Activado: lo próximo que mandes al Sonos sale ecualizado.');
+}
+async function guardarSw(reaplicar){
+  clearTimeout(tSw);
+  const cuerpo = {activo: q('#sn-sw-on').checked, bandas: bandasUI(), preset: presetSwActual()};
+  if (reaplicar) cuerpo.reaplicar = true;
+  q('#sn-sw-est').textContent = reaplicar ? 'Procesando la canción con el EQ…' : 'Guardando…';
+  try {
+    const j = await api('/eqsoft', cuerpo);
+    swSucio = false;
+    pintarSw(j.eq_sw);
+    if (reaplicar) {
+      const ra = j.reaplicado || {};
+      toast(ra.ok ? '🎛️ EQ aplicado a lo que suena' : ('✗ ' + (ra.motivo || 'no se pudo aplicar')), !ra.ok);
+    }
+    refrescar();
+  } catch (e) { swSucio = false; toast('✗ ' + e.message, true); }
+}
+async function eqHw(campos){
+  try { await api('/eq', campos); } catch (e) { toast('✗ ' + e.message, true); }
+  refrescar();
+}
+function debHw(k, campos){
+  clearTimeout(tHw[k]);
+  tHw[k] = setTimeout(() => { arrastrando = null; eqHw(campos); }, 350);
+}
+async function refrescar(){
+  if (!LAN) return;
+  try { pintar(await api('/estado')); q('#sn-err').hidden = true; }
+  catch (e) { const x = q('#sn-err'); x.hidden = false; x.textContent = '✗ ' + e.message; }
+}
+async function cargarCola(){
+  if (!LAN) return;
+  try {
+    const c = await api('/cola');
+    q('#sn-cola-n').textContent = c.items.length ? c.items.length + ' temas' : 'vacía';
+    q('#sn-cola').innerHTML = c.items.length
+      ? c.items.map(it => `<li data-i="${it.i}" class="${it.i === c.actual ? 'on' : ''}">${esc(it.titulo || (it.path || '').split('/').pop())}${it.artista ? ` <small>· ${esc(it.artista)}</small>` : ''}${it.eq ? ' <small>· EQ</small>' : ''}</li>`).join('')
+      : '<li class="mut" style="list-style:none;cursor:default">La cola está vacía. En 🎶 Biblioteca marca canciones y toca «🔊 Sonos» o «➕ Cola».</li>';
+    q('#sn-cola-guardar').disabled = q('#sn-cola-vaciar').disabled = !c.items.length;
+  } catch (e) { q('#sn-cola').innerHTML = `<li class="aviso-rojo" style="list-style:none">✗ ${esc(e.message)}</li>`; }
+}
+async function cargarListas(){
+  if (!LAN) return;
+  try {
+    const l = (await api('/listas')).listas || [];
+    q('#sn-listas-n').textContent = l.length ? l.length + (l.length === 1 ? ' lista' : ' listas') : '';
+    q('#sn-listas').innerHTML = l.length
+      ? l.map(x => `<div class="ff-item" data-n="${esc(x.nombre)}"><span class="nom">${esc(x.nombre)}</span><span class="tam">${x.n} temas</span><button data-a="tocar" title="Reproducir en el Sonos (reemplaza la cola)">▶</button><button data-a="agregar" title="Agregar a la cola">➕</button><button data-a="marcar" title="Marcarla en la Biblioteca (por ejemplo, para enviarla al FiiO)">☑</button><button data-a="borrar" title="Borrar la lista">🗑</button></div>`).join('')
+      : '<div class="fc-est">Todavía no tienes listas.</div>';
+  } catch (e) { q('#sn-listas').innerHTML = `<div class="aviso-rojo">✗ ${esc(e.message)}</div>`; }
+}
+function alternarPoll(on){
+  visible = on;
+  clearInterval(tPoll); clearInterval(tCola);
+  if (!on) return;
+  refrescar(); cargarCola(); cargarListas();
+  tPoll = setInterval(() => { if (!document.hidden) refrescar(); }, 5000);
+  tCola = setInterval(() => { if (!document.hidden) cargarCola(); }, 15000);
+}
+async function cambiarModo(cual){
+  const m = (est && est.sonos && est.sonos.modo) || 'NORMAL';
+  let sh = /SHUFFLE/.test(m), rp = /REPEAT/.test(m) || m === 'SHUFFLE';
+  if (cual === 'shuffle') sh = !sh; else rp = !rp;
+  const modo = sh ? (rp ? 'SHUFFLE' : 'SHUFFLE_NOREPEAT') : (rp ? 'REPEAT_ALL' : 'NORMAL');
+  try { await api('/modo', {modo}); refrescar(); } catch (e) { toast('✗ ' + e.message, true); }
+}
+
+function construir(){
+  q('#sn-eq').innerHTML = ETQ.map((f, i) => `<div class="sn-row"><span class="sn-lbl">${f} Hz</span><input type="range" min="-12" max="12" step="0.5" value="0" data-i="${i}" aria-label="${f} Hz"><span class="sn-val" id="sn-eqv-${i}">0</span></div>`).join('');
+  q('#sn-hw-pre').innerHTML = Object.keys(PRE_HW).map(n => `<button data-p="${esc(n)}">${esc(n)}</button>`).join('');
+  q('#sn-sw-pre').innerHTML = Object.keys(PRE_SW).map(n => `<button data-p="${esc(n)}">${esc(n)}</button>`).join('');
+  if (!LAN) {
+    q('#sn-cont').hidden = true;
+    const a = q('#sn-err'); a.hidden = false;
+    a.innerHTML = 'El control del Sonos solo funciona desde la red de la casa: abre <b>http://192.168.1.119:8088</b> con el celular conectado al WiFi.';
+    const bs = q('#b-sonos'); if (bs) bs.hidden = true;
+    return;
+  }
+  q('.sn-ctl').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    try {
+      if (b.dataset.a === 'toggle') await api(est && est.sonos && est.sonos.estado === 'PLAYING' ? '/pause' : '/resume', {});
+      else await api('/' + b.dataset.a, {});
+      setTimeout(refrescar, 600); setTimeout(cargarCola, 900);
+    } catch (err) { toast('✗ ' + err.message, true); }
+  });
+  q('#sn-vol').addEventListener('input', e => { arrastrando = 'vol'; q('#sn-vol-n').textContent = e.target.value; debHw('vol', {volume: Number(e.target.value)}); });
+  q('#sn-bass').addEventListener('input', e => { arrastrando = 'bass'; q('#sn-bass-n').textContent = sgn(e.target.value); debHw('bass', {bass: Number(e.target.value)}); });
+  q('#sn-treble').addEventListener('input', e => { arrastrando = 'treble'; q('#sn-treble-n').textContent = sgn(e.target.value); debHw('treble', {treble: Number(e.target.value)}); });
+  q('#sn-loudness').addEventListener('change', e => eqHw({loudness: e.target.checked}));
+  q('#sn-night').addEventListener('change', e => eqHw({night_mode: e.target.checked}));
+  q('#sn-dialog').addEventListener('change', e => eqHw({dialog_mode: e.target.checked}));
+  q('#sn-trueplay').addEventListener('change', e => eqHw({trueplay: e.target.checked}));
+  q('#sn-hw-pre').addEventListener('click', e => {
+    const b = e.target.closest('button[data-p]'); if (!b) return;
+    const p = Object.assign({}, PRE_HW[b.dataset.p]);
+    if (est && est.eq_hw && est.eq_hw.trueplay == null) delete p.trueplay;
+    eqHw(p);
+  });
+  q('#sn-eq').addEventListener('input', e => {
+    const r = e.target; if (r.type !== 'range') return;
+    q('#sn-eqv-' + r.dataset.i).textContent = sgn(r.value);
+    swSucio = true; marcarPresetSw(presetSwActual());
+    clearTimeout(tSw); tSw = setTimeout(() => guardarSw(false), 800);
+  });
+  q('#sn-sw-pre').addEventListener('click', e => {
+    const b = e.target.closest('button[data-p]'); if (!b) return;
+    const v = PRE_SW[b.dataset.p] || [];
+    document.querySelectorAll('#sn-eq input[type=range]').forEach((r, i) => { r.value = v[i] || 0; q('#sn-eqv-' + i).textContent = sgn(v[i] || 0); });
+    if (b.dataset.p !== 'Plano') q('#sn-sw-on').checked = true;
+    swSucio = true; marcarPresetSw(b.dataset.p); guardarSw(false);
+  });
+  q('#sn-sw-on').addEventListener('change', () => { swSucio = true; guardarSw(false); });
+  q('#sn-sw-aplicar').addEventListener('click', () => guardarSw(true));
+  q('#sn-cola').addEventListener('click', async e => {
+    const li = e.target.closest('li[data-i]'); if (!li) return;
+    try { await api('/cola/ir', {i: Number(li.dataset.i)}); setTimeout(refrescar, 600); setTimeout(cargarCola, 900); }
+    catch (err) { toast('✗ ' + err.message, true); }
+  });
+  q('#sn-shuffle').addEventListener('click', () => cambiarModo('shuffle'));
+  q('#sn-repeat').addEventListener('click', () => cambiarModo('repeat'));
+  q('#sn-cola-vaciar').addEventListener('click', async () => {
+    if (!confirm('¿Vaciar la cola del Sonos?')) return;
+    try { await api('/cola/vaciar', {}); cargarCola(); refrescar(); } catch (err) { toast('✗ ' + err.message, true); }
+  });
+  q('#sn-cola-guardar').addEventListener('click', async () => {
+    const nombre = prompt('Nombre para guardar la cola como lista:', 'Cola ' + new Date().toLocaleDateString('es-CL'));
+    if (!nombre || !nombre.trim()) return;
+    try { const j = await api('/listas', {nombre: nombre.trim(), desde_cola: true}); toast(`💾 «${j.nombre}» guardada: ${j.n} temas`); cargarListas(); }
+    catch (err) { toast('✗ ' + err.message, true); }
+  });
+  q('#sn-listas').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const nombre = b.closest('[data-n]').dataset.n;
+    try {
+      if (b.dataset.a === 'tocar' || b.dataset.a === 'agregar') {
+        toast(b.dataset.a === 'tocar' ? `Preparando «${nombre}»…` : `Agregando «${nombre}» a la cola…`);
+        const j = await api('/listas/tocar', {nombre, modo: b.dataset.a === 'tocar' ? 'reemplazar' : 'agregar'});
+        toast((b.dataset.a === 'tocar' ? '🔊 Sonando: ' : '➕ En la cola: ') + `«${nombre}» (${j.n} temas)` + (j.omitidas ? `, ${j.omitidas} ya no están` : ''));
+        setTimeout(refrescar, 800); setTimeout(cargarCola, 1200);
+      } else if (b.dataset.a === 'marcar') {
+        const j = await api('/listas/ver?nombre=' + encodeURIComponent(nombre));
+        if (!D) return;
+        const s = D.sel(); j.paths.forEach(p => s.add(p));
+        D.guardarSel(); D.render(); D.actualizarBarra(); D.mostrarVista('bib');
+        toast(`☑ «${nombre}» marcada en la Biblioteca (${j.paths.length} temas): ya puedes enviarla al FiiO.`);
+      } else if (b.dataset.a === 'borrar') {
+        if (!confirm(`¿Borrar la lista «${nombre}»? Las canciones no se tocan.`)) return;
+        await api('/listas/borrar', {nombre}); cargarListas();
+      }
+    } catch (err) { toast('✗ ' + err.message, true); }
+  });
+  q('#bs-play').addEventListener('click', () => selACola('reemplazar'));
+  q('#bs-cola').addEventListener('click', () => selACola('agregar'));
+  q('#bs-lista').addEventListener('click', selALista);
+  window.__sonosBarra();
+}
+
+/* --- 🔊 / 🎧 por canción --- */
+async function llama(ruta, path){
+  if (!LAN) { toast('El Sonos solo se controla desde la red de la casa (http://192.168.1.119:8088).', true); return; }
+  try {
+    const j = await api(ruta, {path});
+    toast(ruta === '/play' ? '🔊 Sonos: ' + (j.sonos || 'OK') + (j.eq_pc ? ' · con EQ del PC' : '') : '🎧 DAC: ' + (j.dac || 'OK'));
+    if (visible) setTimeout(refrescar, 800);
+  } catch (e) { toast('✗ ' + e.message, true); }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.sp, .dp');
   if (b) { e.preventDefault(); e.stopPropagation(); llama(b.classList.contains('sp') ? '/play' : '/dac', b.dataset.p); }
 });
+window.addEventListener('vista', e => alternarPoll(e.detail === 'sonos'));
+construir();
+})();
 
 </script>
 </body>
