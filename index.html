@@ -204,6 +204,31 @@ function getTopic() {
   }
   return null;
 }
+// Relay LAN (ntfy local con deny-all): el token del usuario "dashboard" se pide UNA VEZ y queda en localStorage.
+// En acceso público (ntfy.sh) no se usa token.
+const TOK_LS = 'fiio_ntfy_token';
+let tokPreguntado = false;
+function relayLocal(){ return getServer().indexOf('http://') === 0; }
+function getTok(){
+  if (!relayLocal()) return null;
+  let k = localStorage.getItem(TOK_LS);
+  if (k && /^tk_[A-Za-z0-9]+$/.test(k)) return k;
+  if (tokPreguntado) return null;
+  tokPreguntado = true;
+  k = prompt('Token del relay LAN (ntfy local). Pégalo una vez: está en ~/.safari-vault/ntfy-dashboard.env, línea TOKEN=', '');
+  k = k ? k.trim() : '';
+  if (/^tk_[A-Za-z0-9]+$/.test(k)) { localStorage.setItem(TOK_LS, k); return k; }
+  return null;
+}
+function authOpts(o){
+  const k = getTok(); if (!k) return o;
+  o.headers = Object.assign({}, o.headers || {}, {Authorization: 'Bearer ' + k});
+  return o;
+}
+function sseAuth(){
+  const k = getTok(); if (!k) return '';
+  return '&auth=' + encodeURIComponent(btoa('Bearer ' + k));
+}
 const MARCA_PH = 'TOPIC_' + 'PLACEHOLDER'; // no se reemplaza por accidente
 const SIN_TOPIC = !getTopic() || getTopic() === MARCA_PH;
 const CAP_GB_DEF = 14.4;
@@ -498,7 +523,7 @@ function pintarCarga(){
 function conectar(){
   if (SIN_TOPIC) { pintarMeta(); return; }
   try { if (es) es.close(); } catch (_) {}
-  es = new EventSource(getServer() + '/' + getTopic() + '/sse?since=2h');
+  es = new EventSource(getServer() + '/' + getTopic() + '/sse?since=2h' + sseAuth());
   es.onopen = () => { conn = true; pintarMeta(); };
   es.onerror = () => {
     conn = false; pintarMeta();
@@ -538,7 +563,7 @@ async function enviar(){
     const fd = new FormData();
     fd.append('message', JSON.stringify({tipo: 'pedido', id}));
     fd.append('file', new Blob([cuerpo], {type: 'application/json'}), 'sel-' + id + '.json');
-    const r = await fetch(getServer() + '/' + getTopic(), {method: 'POST', body: fd});
+    const r = await fetch(getServer() + '/' + getTopic(), authOpts({method: 'POST', body: fd}));
     if (!r.ok) throw new Error('HTTP ' + r.status);
     agregarLog({id, status: 'enviando', mensaje: 'Publicado en ntfy. Esperando respuesta del relay…', t: Date.now() / 1000, local: true});
   } catch (err) {
@@ -570,7 +595,7 @@ async function pedirListado(){
   pendListar = id;
   $('#ff-est').textContent = 'Pidiendo listado al relay (el poller responde cada 2 min)…';
   try {
-    const r = await fetch(getServer() + '/' + getTopic(), {method: 'POST', body: JSON.stringify({tipo: 'listar', id})});
+    const r = await fetch(getServer() + '/' + getTopic(), authOpts({method: 'POST', body: JSON.stringify({tipo: 'listar', id})}));
     if (!r.ok) throw new Error('HTTP ' + r.status);
   } catch (err) {
     $('#ff-est').textContent = 'No se pudo pedir el listado: ' + (err && err.message ? err.message : err);
@@ -655,7 +680,7 @@ async function borrarSeleccion(){
     const fd = new FormData();
     fd.append('message', JSON.stringify({tipo: 'pedido', id}));
     fd.append('file', new Blob([cuerpo], {type: 'application/json'}), 'borrar-' + id + '.json');
-    const r = await fetch(getServer() + '/' + getTopic(), {method: 'POST', body: fd});
+    const r = await fetch(getServer() + '/' + getTopic(), authOpts({method: 'POST', body: fd}));
     if (!r.ok) throw new Error('HTTP ' + r.status);
     agregarLog({id, status: 'enviando', mensaje: 'Publicado en ntfy. Esperando respuesta del relay…', t: Date.now() / 1000, local: true});
   } catch (err) {
