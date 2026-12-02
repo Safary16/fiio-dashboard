@@ -183,6 +183,12 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
 // FIX P0 01-12: el topic ya NO vive en el HTML (público): quien lea la página podría
 // publicar borrados. Se pide UNA VEZ y se guarda en localStorage del navegador.
 const TOPIC_LS = 'fiio_ntfy_topic';
+function getServer() {
+  // FIX 01-12: si la página se abre por LAN (192.168.x), el relay es el ntfy local del PC.
+  const h = location.hostname;
+  if (/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return 'http://' + h + ':8090';
+  return getServer();
+}
 function getTopic() {
   let t = localStorage.getItem(TOPIC_LS);
   if (t && /^safari-fiio-[0-9a-f]{40,64}$/.test(t)) return t;
@@ -489,7 +495,7 @@ function pintarCarga(){
 function conectar(){
   if (SIN_TOPIC) { pintarMeta(); return; }
   try { if (es) es.close(); } catch (_) {}
-  es = new EventSource('https://ntfy.sh/' + getTopic() + '/sse?since=2h');
+  es = new EventSource(getServer() + '/' + getTopic() + '/sse?since=2h');
   es.onopen = () => { conn = true; pintarMeta(); };
   es.onerror = () => {
     conn = false; pintarMeta();
@@ -529,7 +535,7 @@ async function enviar(){
     const fd = new FormData();
     fd.append('message', JSON.stringify({tipo: 'pedido', id}));
     fd.append('file', new Blob([cuerpo], {type: 'application/json'}), 'sel-' + id + '.json');
-    const r = await fetch('https://ntfy.sh/' + getTopic(), {method: 'POST', body: fd});
+    const r = await fetch(getServer() + '/' + getTopic(), {method: 'POST', body: fd});
     if (!r.ok) throw new Error('HTTP ' + r.status);
     agregarLog({id, status: 'enviando', mensaje: 'Publicado en ntfy. Esperando respuesta del relay…', t: Date.now() / 1000, local: true});
   } catch (err) {
@@ -561,7 +567,7 @@ async function pedirListado(){
   pendListar = id;
   $('#ff-est').textContent = 'Pidiendo listado al relay (el poller responde cada 2 min)…';
   try {
-    const r = await fetch('https://ntfy.sh/' + getTopic(), {method: 'POST', body: JSON.stringify({tipo: 'listar', id})});
+    const r = await fetch(getServer() + '/' + getTopic(), {method: 'POST', body: JSON.stringify({tipo: 'listar', id})});
     if (!r.ok) throw new Error('HTTP ' + r.status);
   } catch (err) {
     $('#ff-est').textContent = 'No se pudo pedir el listado: ' + (err && err.message ? err.message : err);
@@ -646,7 +652,7 @@ async function borrarSeleccion(){
     const fd = new FormData();
     fd.append('message', JSON.stringify({tipo: 'pedido', id}));
     fd.append('file', new Blob([cuerpo], {type: 'application/json'}), 'borrar-' + id + '.json');
-    const r = await fetch('https://ntfy.sh/' + getTopic(), {method: 'POST', body: fd});
+    const r = await fetch(getServer() + '/' + getTopic(), {method: 'POST', body: fd});
     if (!r.ok) throw new Error('HTTP ' + r.status);
     agregarLog({id, status: 'enviando', mensaje: 'Publicado en ntfy. Esperando respuesta del relay…', t: Date.now() / 1000, local: true});
   } catch (err) {
