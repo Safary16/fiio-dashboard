@@ -93,7 +93,7 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);margin:0;fle
 .ff-item .tam{color:var(--mut);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ff-res{margin-left:auto;color:var(--mut);font-size:13px}
 @media (max-width:600px){.hijos{padding-left:14px}.tam{display:none}}
-</style>
+.sp,.dp{background:#222;border:1px solid #3a3a3a;border-radius:6px;color:#ccc;cursor:pointer;font-size:12px;padding:2px 6px;margin-left:4px}.sp:hover{background:#1f6feb;border-color:#1f6feb}.dp:hover{background:#6e40c9;border-color:#6e40c9}</style>
 </head>
 <body>
 <header>
@@ -314,7 +314,9 @@ function render(){
             const on = sel.has(x.p);
             cancs += `<label class="cancion${on ? ' marcado' : ''}">` +
               `<input type="checkbox" data-k="t" data-ai="${ai}" data-bi="${bi}" data-ti="${ti}"${on ? ' checked' : ''}>` +
-              `<span class="nom">${esc(x.t)}</span><span class="tam">${tamTxt(x.s)}</span></label>`;
+              `<span class="nom">${esc(x.t)}</span><span class="tam">${tamTxt(x.s)}</span>" +
+            `<button class="sp" data-p="${esc(x.p)}" title="Reproducir en Sonos (FLAC)">🔊</button>` +
+            `<button class="dp" data-p="${esc(x.p)}" title="Reproducir con DAC FiiO">🎧</button></label>`;
           });
         }
         if (!bM && nC === 0) return;
@@ -764,6 +766,22 @@ pintarLog();
 pintarCarga();
 cargarCatalogo();
 })();
+
+/* ===== Control Sonos / DAC (integración 01-12) ===== */
+const API = 'http://' + location.hostname + ':8092';
+function toastPlay(m){ let t=document.createElement('div'); t.textContent=m; t.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#1f6feb;color:#fff;padding:8px 16px;border-radius:20px;z-index:99;font-size:13px'; document.body.appendChild(t); setTimeout(()=>t.remove(),3500); }
+async function llama(ruta, path){
+  try {
+    const r = await fetch(API + ruta, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({path})});
+    const j = await r.json();
+    toastPlay(j.error ? ('✗ ' + j.error) : (ruta === '/play' ? '🔊 Sonos: ' + (j.sonos || 'OK') : '🎧 DAC: ' + (j.dac || 'OK')));
+  } catch (e) { toastPlay('✗ no llego a ' + API); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.sp, .dp');
+  if (b) { e.preventDefault(); e.stopPropagation(); llama(b.classList.contains('sp') ? '/play' : '/dac', b.dataset.p); }
+});
+
 </script>
 </body>
 </html>
