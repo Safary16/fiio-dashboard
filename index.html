@@ -187,7 +187,8 @@ function getServer() {
   // FIX 01-12: si la página se abre por LAN (192.168.x), el relay es el ntfy local del PC.
   const h = location.hostname;
   if (/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)) return 'http://' + h + ':8090';
-  return getServer();
+  // Acceso público (GitHub Pages u otra red): relay por ntfy.sh.
+  return 'https://ntfy.sh';
 }
 function getTopic() {
   let t = localStorage.getItem(TOPIC_LS);
@@ -314,7 +315,7 @@ function render(){
             const on = sel.has(x.p);
             cancs += `<label class="cancion${on ? ' marcado' : ''}">` +
               `<input type="checkbox" data-k="t" data-ai="${ai}" data-bi="${bi}" data-ti="${ti}"${on ? ' checked' : ''}>` +
-              `<span class="nom">${esc(x.t)}</span><span class="tam">${tamTxt(x.s)}</span>" +
+              `<span class="nom">${esc(x.t)}</span><span class="tam">${tamTxt(x.s)}</span>` +
             `<button class="sp" data-p="${esc(x.p)}" title="Reproducir en Sonos (FLAC)">🔊</button>` +
             `<button class="dp" data-p="${esc(x.p)}" title="Reproducir con DAC FiiO">🎧</button></label>`;
           });
