@@ -199,7 +199,7 @@ input[type=range]{accent-color:var(--acc)}
     </div>
     <div class="fcard">
       <div class="fc-top"><strong>🎛️ EQ de 10 bandas</strong><span class="ff-res">lo aplica el PC antes de enviar</span></div>
-      <div class="sn-row"><label><input type="checkbox" id="sn-sw-on"> Activado</label><button id="sn-sw-aplicar" style="margin-left:auto">Aplicar a lo que suena</button></div>
+      <div class="sn-row"><label><input type="checkbox" id="sn-sw-on"> Activado</label><span style="margin-left:auto;color:var(--mut);font-size:12px">se mantiene en toda la cola</span></div>
       <div class="sn-chips" id="sn-sw-pre"></div>
       <div class="sn-eq" id="sn-eq"></div>
       <div class="fc-est" id="sn-sw-est"></div>
@@ -997,20 +997,20 @@ function pintarSw(sw){
   document.querySelectorAll('#sn-eq input[type=range]').forEach((r, i) => { r.value = b[i] || 0; q('#sn-eqv-' + i).textContent = sgn(b[i] || 0); });
   marcarPresetSw(sw.preset || '');
   q('#sn-sw-est').textContent = !sw.activo ? 'Apagado: el Sonos recibe el archivo original.'
-    : (eqPlano(b) ? 'Activado, pero con todas las bandas en 0: no cambia nada.' : 'Activado: lo próximo que mandes al Sonos sale ecualizado.');
+    : (eqPlano(b) ? 'Activado, pero con todas las bandas en 0: no cambia nada.' : 'Activado: toda la cola y lo que mandes suena ecualizado, hasta que lo apagues.');
 }
 async function guardarSw(reaplicar){
   clearTimeout(tSw);
   const cuerpo = {activo: q('#sn-sw-on').checked, bandas: bandasUI(), preset: presetSwActual()};
   if (reaplicar) cuerpo.reaplicar = true;
-  q('#sn-sw-est').textContent = reaplicar ? 'Procesando la canción con el EQ…' : 'Guardando…';
+  q('#sn-sw-est').textContent = reaplicar ? 'Aplicando el EQ a la cola…' : 'Guardando…';
   try {
     const j = await api('/eqsoft', cuerpo);
     swSucio = false;
     pintarSw(j.eq_sw);
     if (reaplicar) {
       const ra = j.reaplicado || {};
-      toast(ra.ok ? '🎛️ EQ aplicado a lo que suena' : ('✗ ' + (ra.motivo || 'no se pudo aplicar')), !ra.ok);
+      toast(ra.ok ? (ra.como === 'nada_sonando' ? '🎛️ EQ guardado (se aplica al reproducir)' : '🎛️ EQ aplicado a toda la cola') : ('✗ ' + (ra.motivo || 'no se pudo aplicar')), !ra.ok);
     }
     refrescar();
   } catch (e) { swSucio = false; toast('✗ ' + e.message, true); }
@@ -1101,17 +1101,16 @@ function construir(){
     const r = e.target; if (r.type !== 'range') return;
     q('#sn-eqv-' + r.dataset.i).textContent = sgn(r.value);
     swSucio = true; marcarPresetSw(presetSwActual());
-    clearTimeout(tSw); tSw = setTimeout(() => guardarSw(false), 800);
+    clearTimeout(tSw); tSw = setTimeout(() => guardarSw(true), 800);
   });
   q('#sn-sw-pre').addEventListener('click', e => {
     const b = e.target.closest('button[data-p]'); if (!b) return;
     const v = PRE_SW[b.dataset.p] || [];
     document.querySelectorAll('#sn-eq input[type=range]').forEach((r, i) => { r.value = v[i] || 0; q('#sn-eqv-' + i).textContent = sgn(v[i] || 0); });
     if (b.dataset.p !== 'Plano') q('#sn-sw-on').checked = true;
-    swSucio = true; marcarPresetSw(b.dataset.p); guardarSw(false);
+    swSucio = true; marcarPresetSw(b.dataset.p); guardarSw(true);
   });
-  q('#sn-sw-on').addEventListener('change', () => { swSucio = true; guardarSw(false); });
-  q('#sn-sw-aplicar').addEventListener('click', () => guardarSw(true));
+  q('#sn-sw-on').addEventListener('change', () => { swSucio = true; guardarSw(true); });
   q('#sn-cola').addEventListener('click', async e => {
     const li = e.target.closest('li[data-i]'); if (!li) return;
     try { await api('/cola/ir', {i: Number(li.dataset.i)}); setTimeout(refrescar, 600); setTimeout(cargarCola, 900); }
