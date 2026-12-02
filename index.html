@@ -490,7 +490,8 @@ function actualizarBarra(){
   if (pend) {
     const u = ultEstado.get(pend);
     if (finales.has(pend)) est = `Último pedido (${esc(pend)}): ${esc(u ? u.status : '')}${u && u.mensaje ? ' — ' + esc(u.mensaje) : ''}`;
-    else if (enviando) est = `Pedido ${esc(pend)}: ${esc(u ? u.status : 'publicado, esperando al relay')}…`;
+    else if (enviando) est = `Pedido ${esc(pend)}: ${esc(u ? (u.status + (u.mensaje ? ' — ' + u.mensaje : '')) : 'publicado, esperando al relay (hasta 2 min)')}…`;
+    else if (u) est = `Pedido ${esc(pend)}: ${esc(u.status)}${u.mensaje ? ' — ' + esc(u.mensaje) : ''}`;
     else est = `Pedido ${esc(pend)} sin respuesta del relay tras 5 min.`;
   }
   $('#b-est').innerHTML = est;
