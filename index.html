@@ -44,6 +44,7 @@ main{max-width:1000px;margin:0 auto;padding:14px 18px 180px}
 .artista>.nodo .nom{font-weight:600;font-size:15px}
 .tam{color:var(--mut);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hijos{padding:0 0 8px 26px}
+.enfiio{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;background:#0b6e2e;color:#fff;font-size:10px;font-weight:600;vertical-align:middle;}
 .album{border-left:2px solid var(--lin);margin:2px 0 4px 6px}
 .album>.nodo{padding:7px 10px}
 .album>.hijos{padding:0 0 4px 22px}
@@ -221,7 +222,7 @@ input[type=range]{accent-color:var(--acc)}
 
 <div id="barra">
   <div class="b-top">
-    <div class="b-sum"><strong id="b-gb">0.0</strong> GB de <span id="b-cap">14.4</span> GB · <span id="b-n">0</span> canciones</div>
+    <div class="b-sum"><strong id="b-gb">0.0</strong> GB de <span id="b-cap">0.0</span> GB libres en el FiiO · <span id="b-n">0</span> canciones</div>
     <div class="b-acc">
       <button id="btn-limpiar">Vaciar</button>
       <button id="btn-enviar" class="primario" disabled>Enviar al FiiO</button>
@@ -334,6 +335,7 @@ let es = null;
 let pendB = null;               // id del borrado pendiente
 let fsel = new Set();           // artistas del FiiO marcados para borrar
 let fiioLst = null;             // {artistas:[{n,b}], ts} último listado del FiiO
+let fiioNombres = {};           // nombre -> true (artistas ya en el FiiO) — 02-12: badge "en FiiO"
 let pendListar = null;          // id del último listado pedido
 
 /* ===== Utilidades ===== */
@@ -426,10 +428,11 @@ function render(){
 
         nAlb++;
         const stB = marca(Bx.paths);
+        const enF = (String(I.A.name).trim().toLowerCase() in fiioNombres) ? `<span class="enfiio" title="Ya está en el FiiO">✓ en FiiO</span>` : '';
         albs += `<div class="album${openB ? ' abierto' : ''}">` +
           `<div class="nodo" data-tog="${kB}"><span class="flecha">▸</span>` +
           `<input type="checkbox" data-k="b" data-ai="${ai}" data-bi="${bi}" aria-label="Álbum ${esc(Bx.B.title)}"${stB === 2 ? ' checked' : ''}${stB === 1 ? ' data-ind="1"' : ''}>` +
-          `<span class="nom">${esc(Bx.B.title)}</span><span class="tam">${tamTxt(Bx.B.size)}</span></div>` +
+          `<span class="nom">${esc(Bx.B.title)}</span>${enF}<span class="tam">${tamTxt(Bx.B.size)}</span></div>` +
           (openB ? `<div class="hijos">${cancs}</div>` : '') +
           `</div>`;
       });
@@ -438,10 +441,11 @@ function render(){
     if (!aM && nAlb === 0) return;
 
     const stA = marca(I.paths);
+    const enF = (String(I.A.name).trim().toLowerCase() in fiioNombres) ? `<span class="enfiio" title="Ya está en el FiiO">✓ en FiiO</span>` : '';
     partes.push(`<div class="artista${openA ? ' abierto' : ''}">` +
       `<div class="nodo" data-tog="${kA}"><span class="flecha">▸</span>` +
       `<input type="checkbox" data-k="a" data-ai="${ai}" aria-label="Artista ${esc(I.A.name)}"${stA === 2 ? ' checked' : ''}${stA === 1 ? ' data-ind="1"' : ''}>` +
-      `<span class="nom">${esc(I.A.name)}</span><span class="tam">${tamTxt(I.A.size)}</span></div>` +
+      `<span class="nom">${esc(I.A.name)}</span>${enF}<span class="tam">${tamTxt(I.A.size)}</span></div>` +
       (openA ? `<div class="hijos">${albs}</div>` : '') +
       `</div>`);
   });
@@ -464,21 +468,29 @@ function enviandoBorrar(){ return activo(pendB); }
 function actualizarBarra(){
   if (!cat) return;
   const b = bytesSel();
-  const capB = cap * GB;
+  // 02-12: tope dinámico = espacio LIBRE real del FiiO si está conectado (no el cap fijo),
+  // así la barra muestra cuánto queda rellenando del espacio disponible.
+  let capB, etiquetaCap;
+  if (fiio && fiio.connected && fiio.free != null && fiio.free > 0) {
+    capB = fiio.free;
+    etiquetaCap = gbTxt(fiio.free);
+  } else {
+    capB = cap * GB;
+    etiquetaCap = cap.toFixed(1);
+  }
   const over = b > capB;
   const n = sel.size;
   const enviando = enviandoActivo();
 
   $('#b-gb').textContent = gbTxt(b);
-  $('#b-cap').textContent = cap.toFixed(1);
+  $('#b-cap').textContent = etiquetaCap;
   $('#b-n').textContent = n;
   $('#b-fill').style.width = Math.min(100, capB ? (b / capB) * 100 : 0).toFixed(1) + '%';
   $('#prog').classList.toggle('lleno', over);
 
   const av = [];
-  if (over) av.push(`<span class="aviso-rojo">Se pasa del tope del FiiO (${cap.toFixed(1)} GB)</span>`);
-  if (!over && fiio && fiio.free != null && b > fiio.free)
-    av.push(`<span class="aviso-ambar">Ojo: supera el espacio libre actual del FiiO (${gbTxt(fiio.free)} GB libres)</span>`);
+  if (over) av.push(`<span class="aviso-rojo">La selección (${gbTxt(b)} GB) supera el espacio libre del FiiO (${gbTxt(capB)} GB)</span>`);
+  if (!over && fiio && fiio.free != null && b > fiio.free) {}
   if (SIN_TOPIC) av.push('<span class="aviso-rojo">Topic de ntfy no configurado: no se puede enviar.</span>');
   $('#b-aviso').innerHTML = av.join('<br>');
 
@@ -693,6 +705,8 @@ async function onContenido(m, outer, ts){
     const d = await r.json();
     if (fiioLst && ts < fiioLst.ts) return;
     fiioLst = {artistas: Array.isArray(d.artistas) ? d.artistas : [], ts};
+    fiioNombres = {};                       // 02-12: mapear nombres para el badge en la biblioteca
+    fiioLst.artistas.forEach(a => { if (a && a.n) fiioNombres[String(a.n).trim().toLowerCase()] = true; });
     fsel = new Set([...fsel].filter(n => fiioLst.artistas.some(a => a.n === n)));
     $('#ff-est').textContent = '';
     renderFiio();
